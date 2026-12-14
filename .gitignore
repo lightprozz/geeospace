@@ -11,3 +11,9 @@ playwright-report/
 .dev.vars*
 backups/
 .DS_Store
+.agentkit/
+.agents/
+.cursor/
+engineer/
+plans/
+refer/
