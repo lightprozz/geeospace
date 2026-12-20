@@ -56,7 +56,9 @@ async function provisionSchema() {
         if (e.code !== 409) throw e;
         await db.updateTable({ databaseId: d.id, tableId: t.id, name: t.id, permissions, rowSecurity });
       });
-      for (const c of t.columns) await createColumn(d.id, t.id, c);
+      // Appwrite checks the row-size budget before the duplicate key, so existing columns must be skipped, not retried for a 409.
+      const existing = new Set((await db.listColumns({ databaseId: d.id, tableId: t.id })).columns.map(c => c.key));
+      for (const c of t.columns) if (!existing.has(c.key)) await createColumn(d.id, t.id, c);
       await waitColumns(d.id, t.id);
       for (const ix of t.indexes) await ignore409(db.createIndex({ databaseId: d.id, tableId: t.id, key: ix.key, type: ix.type, columns: ix.columns }));
       console.log(`✓ ${d.id}.${t.id}`);
