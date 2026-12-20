@@ -70,8 +70,14 @@ export function createService(client, { db = new TablesDB(client), teams = new T
   // Rule badges are awarded and relocked by the server from live signals; manual awards only change through grant/revoke.
   const liveSignals = student => list(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]);
   const liveAwards = student => list(A, 'awards', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]);
-  // What the achievements are derived from: live signals and live manual awards (rule awards are this sync's own output).
-  const inputsKey = (signals, awards) => [...signals.map(x => x.$id), ...awards.filter(a => a.source === 'manual').map(a => a.$id)].sort().join(',');
+  // Awards are read before signals: an award is only created after its signal, so every award in the snapshot has its signal
+  // in the (later) signal snapshot unless that signal was really revoked; a sync never relocks an award it has no signal view of.
+  const liveInputs = async student => {
+    const awards = await liveAwards(student);
+    return { awards, signals: await liveSignals(student) };
+  };
+  // Every live signal and award, rule awards included, so any write other than this sync's own forces another pass.
+  const inputsKey = ids => [...ids].sort().join(',');
 
   // A concurrent write can land after this sync read its inputs and before it wrote; re-reading after the writes catches it,
   // and another pass then overwrites the stale awards/summary. Every pass is verified: a summary is only returned once its
@@ -79,18 +85,19 @@ export function createService(client, { db = new TablesDB(client), teams = new T
   async function syncAchievements(student, actorId) {
     for (let pass = 1; pass <= MAX_SYNC_PASSES; pass++) {
       const { summary, seen } = await syncOnce(student, actorId);
-      const [signals, awards] = await Promise.all([liveSignals(student), liveAwards(student)]);
-      if (inputsKey(signals, awards) === seen) return summary;
+      const { signals, awards } = await liveInputs(student);
+      if (inputsKey([...signals, ...awards].map(x => x.$id)) === seen) return summary;
     }
     throw new RuleError('achievements_busy', 'Thành tích của học sinh đang được cập nhật đồng thời, vui lòng gửi lại.', 409);
   }
 
   async function syncOnce(student, actorId) {
-    const [badges, levels, signals, awards, prev] = await Promise.all([
+    const [badges, levels, { signals, awards }, prev] = await Promise.all([
       list(A, 'badges', [Query.equal('status', 'published')]), list(A, 'levels'),
-      liveSignals(student), liveAwards(student),
+      liveInputs(student),
       getRow(A, 'student_summaries', student.$id),
     ]);
+    const live = new Set([...signals, ...awards].map(x => x.$id));
     const p = progress({ badges, signals, manualAwards: awards.filter(a => a.source === 'manual'), levels });
     const perms = readFor(student.classId);
     const want = p.statuses.filter(s => s.badge.rule !== 'manual').flatMap(s => s.tierSignals.map((sig, i) => ({ badge: s.badge, maxTier: s.maxTier, tier: i + 1, signalId: sig?.$id ?? null })));
@@ -110,6 +117,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
         source: 'rule', signalId: w.signalId, awardedBy: actorId, idempotencyKey: id,
       } }).catch(e => (e.code === 409 ? null : Promise.reject(e)));
       if (!created) continue;
+      live.add(id);
       await xpEvent(student, w.badge.xpReward, 'badge', { awardId: id, signalId: w.signalId }, `award:${id}`, actorId);
       await log('badge.unlock', actorId, student.classId, student.$id, `Mở khóa ${label}`, `+${w.badge.xpReward} XP`, 'awards', id);
     }
@@ -118,6 +126,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const duplicate = kept.get(tierKey) !== a;
       if (!duplicate && want.some(w => `${w.badge.code}:${w.tier}` === tierKey)) continue;
       await db.updateRow({ databaseId: A, tableId: 'awards', rowId: a.$id, data: { revokedAt: now(), revokedBy: actorId, revokeReason: duplicate ? 'Bản trùng của cùng một cấp huy hiệu' : 'Tín hiệu outcome đã bị thu hồi' } });
+      live.delete(a.$id);
       const relocked = await xpEvent(student, -a.xp, 'badge_revoke', { awardId: a.$id, signalId: a.signalId ?? null }, `revoke:${a.$id}`, actorId).then(() => true, e => (e.code === 409 ? false : Promise.reject(e)));
       if (!relocked) continue;
       await log('badge.relock', actorId, student.classId, student.$id, `Khóa lại ${badges.find(b => b.code === a.badgeCode)?.name ?? a.badgeCode}`, `−${a.xp} XP · tín hiệu outcome đã bị thu hồi`, 'awards', a.$id);
@@ -128,7 +137,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const up = p.level > prev.level;
       await log(up ? 'rank.up' : 'rank.down', actorId, student.classId, student.$id, `${up ? 'Lên' : 'Xuống'} cấp ${p.level} · ${p.rankNameVi ?? ''}`.trim(), `Cấp ${prev.level} → ${p.level}`, 'student_summaries', student.$id);
     }
-    return { summary, seen: inputsKey(signals, awards) };
+    return { summary, seen: inputsKey(live) };
   }
 
   return {
