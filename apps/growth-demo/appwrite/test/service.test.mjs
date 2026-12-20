@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
 
 // Minimal in-memory TablesDB double; enforces required audit columns and rejects equal() on array columns like Appwrite does.
-function fakeDb(seed) {
+function fakeDb(seed, { afterList = async () => {} } = {}) {
   const tables = structuredClone(seed);
   const calls = [];
   const rows = t => (tables[t] ??= {});
@@ -34,7 +34,9 @@ function fakeDb(seed) {
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
       const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
-      return { rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit) };
+      const found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit).map(r => ({ ...r }));
+      await afterList(tableId, queries);
+      return { rows: found };
     },
     getRow: async ({ tableId, rowId }) => rows(tableId)[rowId] ?? Promise.reject(Object.assign(new Error('not found'), { code: 404 })),
     createRow: write('create'), updateRow: write('update'), upsertRow: write('upsert'),
@@ -165,4 +167,47 @@ test('duplicate active rule awards for one badge tier are relocked down to the o
   await svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
   assert.deepEqual(rowsIn(db, 'awards').filter(a => a.badgeCode === 'first-step' && !a.revokedAt).map(a => a.$id), ['dup-a']);
   assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.kind === 'badge_revoke').map(e => [e.awardId, e.delta]), [['dup-b', -30]]);
+});
+
+test('concurrent corrections that each remove a different mastery relock everything and leave a fresh summary', async () => {
+  // Replay: as-l2 reads its achievement snapshot (outcome R still mastered), then as-r2 runs to completion, then as-l2 writes.
+  let pause = null;
+  const db = fakeDb(twoOutcomeSeed(), { afterList: async (tableId, queries) => {
+    const syncRead = tableId === 'outcome_signals' && !queries.some(q => q.includes('outcomeCode'));
+    if (syncRead && pause) { const p = pause; pause = null; await p(); }
+  } });
+  const svc = createService(null, { db, teams });
+  await svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' });
+  await svc.createAssessment('teacher', { ...pass, id: 'as-r', outcomeId: 'M0-U3-R' });
+  assert.equal(rowsIn(db, 'awards').filter(a => a.source === 'rule' && !a.revokedAt).length, 2);
+  const fail = { ...pass, responses: ['ears', 'ears'] };
+  let other;
+  pause = () => (other = svc.createAssessment('teacher', { ...fail, id: 'as-r2', outcomeId: 'M0-U3-R', supersedes: 'as-r' }));
+  await svc.createAssessment('teacher', { ...fail, id: 'as-l2', outcomeId: 'M0-U2-L', supersedes: 'as-l' });
+  await other;
+  assert.equal(rowsIn(db, 'outcome_signals').filter(x => !x.revokedAt).length, 0);
+  assert.deepEqual(rowsIn(db, 'awards').filter(a => a.source === 'rule' && !a.revokedAt).map(a => a.badgeCode), []);
+  const xp = rowsIn(db, 'xp_events').reduce((sum, e) => sum + e.delta, 0);
+  const summary = db.tables.student_summaries['stu-01'];
+  assert.deepEqual([summary.totalXp, summary.masteredCount, summary.level], [20, 0, 1]);
+  assert.equal(xp, 0, 'mastery and badge XP events net to zero; the seeded manual award has no XP event');
+});
+
+test('a sync whose inputs keep changing through every pass fails retryably, and a replay converges', async () => {
+  // Replay: after each sync read of stu-01's live signals, a new manual award lands (contention on every pass, including the last).
+  let contend = true, n = 0;
+  const db = fakeDb(twoOutcomeSeed(), { afterList: async (tableId, queries) => {
+    const syncRead = tableId === 'outcome_signals' && !queries.some(q => q.includes('outcomeCode'));
+    if (syncRead && contend) db.tables.awards[`noise-${++n}`] = { $id: `noise-${n}`, studentId: 'stu-01', badgeCode: 'bright-idea', classId: 'demo-a1', xp: 20, tier: 1, source: 'manual', revokedAt: null, idempotencyKey: `noise-${n}` };
+  } });
+  const svc = createService(null, { db, teams });
+  await assert.rejects(svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }), e => e.code === 'achievements_busy' && e.status === 409);
+  assert.equal(n, 6, 'three passes, each read once by the pass and once by its verification');
+  assert.ok(db.tables.assessment_records['as-l'], 'the assessment itself is saved before the sync');
+  contend = false;
+  const again = await svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' });
+  assert.equal(again.replay, true);
+  // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea (the contending awards are one manual badge).
+  assert.deepEqual([again.summary.totalXp, again.summary.masteredCount], [160, 1]);
+  assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
 });
