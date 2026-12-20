@@ -18,7 +18,7 @@ Clients never write ledgers. `growth-api` (`core/service.mjs`) checks team membe
 
 ```sh
 npm ci
-APPWRITE_ENDPOINT=https://<host>/v1 APPWRITE_PROJECT_ID=<id> APPWRITE_API_KEY=<key> npm run provision   # idempotent, never drops
+APPWRITE_ENDPOINT=https://<host>/v1 APPWRITE_PROJECT_ID=<id> APPWRITE_API_KEY=<key> npm run provision   # idempotent, never drops; keeps existing seed rows (add --overwrite-seed to reset them)
 npm test
 ```
 
