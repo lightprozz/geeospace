@@ -14,6 +14,8 @@ Two TablesDB databases (`schema.mjs`):
 
 Clients never write ledgers. `growth-api` (`core/service.mjs`) checks team membership, validates with `core/rules.mjs` (same rules as `lib/model.ts`: 3 attendances + 3 lessons, evidence ≥ 8 chars, one record per session unless it supersedes, pass = ≥ 75% and every criterion ≥ 3, secured = 2 passing sessions), writes the record, audit entry, condition state and signals. Badges read signals, not raw scores. Replays with the same id return the stored row.
 
+Badges, XP and levels follow the UI (`lib/badges.ts`), seeded from it via `seed/ui-catalog.mjs`: 12 badges (`rule` = `mastered_count` / `skill` / `distinct_skills` / `manual`, parameters in `ruleParams`), 10 levels and 5 ranks (Hạt mầm → Đại thụ). Each uninterrupted mastery interval is one `outcome_mastered` signal (+50 XP `mastery` event; revoked with −50 when a correction breaks it). After every write the server unlocks or relocks rule badges as `awards` with `source=rule` (±XP events, `badge.unlock` / `badge.relock` audit) and recomputes `student_summaries`: XP = 50 × live mastered outcomes + XP of unlocked badge tiers. Teachers grant and revoke only `manual` badges (`badge_automatic` otherwise).
+
 ## Run
 
 ```sh

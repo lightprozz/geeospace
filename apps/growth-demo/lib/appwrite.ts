@@ -94,7 +94,8 @@ export function createAppwriteBackend(config: AppwriteConfig) {
     async loadState(): Promise<State> {
       const [assessments, awards, activity] = await Promise.all([
         listAll<AssessmentRow>('learning', 'assessment_records', [Query.notEqual('status', 'rejected'), Query.orderAsc('$createdAt')]),
-        listAll<AwardRow>('achievements', 'awards', [Query.orderAsc('$createdAt')]),
+        // Rule badges are derived from signals in the UI as on the server; only teacher-granted awards belong in State.awards.
+        listAll<AwardRow>('achievements', 'awards', [Query.equal('source', 'manual'), Query.orderAsc('$createdAt')]),
         listAll<AuditRow>('achievements', 'audit_log', [Query.orderDesc('$createdAt')]),
       ]);
       return { version: 1, assessments: assessments.map(toAssessment), awards: awards.map(toAward), activity: activity.map(toActivity) };

@@ -99,16 +99,55 @@ export function validateAssessment(input, { student, outcome, instrument, criter
   };
 }
 
-/** Badge rule check from derived outcome state (mirrors the demo's eligible()). `secured` = outcomes in achieved state with their skill. */
-export function badgeEligible(badge, { student, validCount, secured }) {
-  switch (badge?.rule) {
-    case 'manual': return true;
-    case 'first': return validCount > 0;
-    case 'speaking': return secured.some(o => o.skill === 'Nói');
-    case 'explorer': return new Set(secured.map(o => o.skill)).size >= 2;
-    case 'attendance': return student.attendance >= 8;
-    default: return false;
-  }
+// Badge, XP and level rules ported from lib/badges.ts (the UI is the standard). Badge rows carry `rule` (kind) + `ruleParams` JSON.
+export const XP_PER_MASTERY = 50;
+const SKILL_KEY = { Nghe: 'listening', 'Nói': 'speaking', 'Đọc': 'reading', 'Viết': 'writing' };
+
+/** Badge skill of an outcome as lib/signals.ts derives it: phonics instruments count as phonics, otherwise the outcome skill. */
+export function badgeSkill(outcomeSkill, instrumentCode) {
+  return String(instrumentCode ?? '').includes('phonics') ? 'phonics' : SKILL_KEY[outcomeSkill] ?? outcomeSkill ?? null;
+}
+
+/** Live outcome_mastered signals with evidence, oldest first, one per outcome. */
+export function activeMastered(signals) {
+  const seen = new Set();
+  return signals
+    .filter(s => s.type === 'outcome_mastered' && !s.revokedAt && s.evidenceIds?.length > 0)
+    .sort((a, b) => String(a.emittedAt).localeCompare(String(b.emittedAt)))
+    .filter(s => !seen.has(s.outcomeCode) && seen.add(s.outcomeCode));
+}
+
+export const badgeRule = badge => ({ kind: badge.rule, ...JSON.parse(badge.ruleParams || '{}') });
+
+/** Unlocked tiers per badge; `tierSignals[t]` is the signal that unlocked tier t+1 (null for manual badges). */
+export function badgeStatuses(badges, active, manualAwards) {
+  return [...badges].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(badge => {
+    const r = badgeRule(badge);
+    if (r.kind === 'manual') {
+      const tier = manualAwards.some(a => a.badgeCode === badge.code) ? 1 : 0;
+      return { badge, tier, maxTier: 1, xp: tier * badge.xpReward, tierSignals: [] };
+    }
+    let used = active, targets = [];
+    if (r.kind === 'mastered_count') targets = r.tiers ?? [1];
+    if (r.kind === 'skill') { used = active.filter(s => s.skill === r.skill); targets = [1]; }
+    if (r.kind === 'distinct_skills') {
+      const firstPerSkill = new Map();
+      const excluded = new Set(r.excludeSkills ?? []);
+      for (const s of active) if (!excluded.has(s.skill) && !firstPerSkill.has(s.skill)) firstPerSkill.set(s.skill, s);
+      used = [...firstPerSkill.values()]; targets = [r.count];
+    }
+    const tier = targets.filter(t => used.length >= t).length;
+    return { badge, tier, maxTier: targets.length, xp: tier * badge.xpReward, tierSignals: targets.slice(0, tier).map(t => used[t - 1] ?? used.at(-1)) };
+  });
+}
+
+/** Same totals as the UI: 50 XP per mastered outcome + XP of every unlocked badge tier; level and rank from the levels table. */
+export function progress({ badges, signals, manualAwards, levels }) {
+  const active = activeMastered(signals);
+  const statuses = badgeStatuses(badges, active, manualAwards);
+  const totalXp = active.length * XP_PER_MASTERY + statuses.reduce((sum, s) => sum + s.xp, 0);
+  const lvl = levelFor(totalXp, levels);
+  return { totalXp, level: lvl?.level ?? 1, rankKey: lvl?.rankKey ?? null, rankNameVi: lvl?.rankNameVi ?? null, masteredCount: active.length, statuses };
 }
 
 export function levelFor(totalXp, levels) {
