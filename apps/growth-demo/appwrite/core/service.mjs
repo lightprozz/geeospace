@@ -15,7 +15,7 @@ const now = () => new Date().toISOString();
 
 export function createService(client, { db = new TablesDB(client), teams = new Teams(client) } = {}) {
   const list = (databaseId, tableId, queries = []) => db.listRows({ databaseId, tableId, queries: [...queries, Query.limit(500)] }).then(rowsOf);
-  const getRow = (databaseId, tableId, rowId) => db.getRow({ databaseId, tableId, rowId }).catch(e => (e.code === 404 ? null : Promise.reject(e)));
+  const getRow = (databaseId, tableId, rowId) => !rowId ? Promise.resolve(null) : db.getRow({ databaseId, tableId, rowId }).catch(e => (e.code === 404 ? null : Promise.reject(e)));
 
   async function authorize(userId, classId) {
     if (!userId) throw new RuleError('unauthenticated', 'Cần đăng nhập.', 401);
