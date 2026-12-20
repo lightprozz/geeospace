@@ -19,6 +19,7 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {},
     return true;
   };
   let writes = 0;
+  const stamp = () => new Date(Date.UTC(2026, 0, 1) + writes * 1000).toISOString();
   const write = (kind) => async ({ tableId, rowId, data }) => {
     await new Promise(setImmediate);
     const injected = ++writes === failAt && Object.assign(new Error(`Injected failure on write ${writes} (${kind} ${tableId})`), { code: 500 });
@@ -28,18 +29,25 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {},
     }
     calls.push({ kind, tableId, rowId, data });
     if (tableId === 'audit_log') for (const k of ['actorId', 'action', 'title', 'classId']) if (!data[k]) throw Object.assign(new Error(`Missing required attribute "${k}"`), { code: 400 });
-    const row = { ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId };
+    const row = { $createdAt: stamp(), ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId, $updatedAt: stamp() };
     rows(tableId)[rowId] = row;
     if (injected) throw injected;
     return row;
   };
   return {
-    calls, tables, writes: () => writes,
+    calls, tables, writes: () => writes, failNext: n => { failAt = writes + n; },
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
       await beforeList(tableId, queries);
       const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
-      const found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit).map(r => ({ ...r }));
+      const parsed = queries.map(q => JSON.parse(q));
+      let found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q)));
+      for (const o of parsed.filter(q => q.method === 'orderAsc' || q.method === 'orderDesc')) {
+        found.sort((a, b) => String(a[o.attribute] ?? '').localeCompare(String(b[o.attribute] ?? '')) * (o.method === 'orderDesc' ? -1 : 1));
+      }
+      const after = parsed.find(q => q.method === 'cursorAfter');
+      if (after) found = found.slice(found.findIndex(r => r.$id === after.values[0]) + 1);
+      found = found.slice(0, limit).map(r => ({ ...r }));
       await afterList(tableId, queries);
       return { rows: found };
     },
@@ -238,6 +246,15 @@ test('a sync whose award and signal reads straddle a concurrent mastery keeps th
   assert.equal(granted.summary.totalXp, 160);
 });
 
+// twoOutcomeSeed whose manual award aw-1 also has its grant XP event and audit row, as every award written by the service does.
+const settledSeed = () => {
+  const s = twoOutcomeSeed();
+  s.xp_events = { 'xp-aw-1': { $id: 'xp-aw-1', studentId: 'stu-01', delta: 20, kind: 'badge', awardId: 'aw-1', idempotencyKey: 'award:aw-1' } };
+  s.audit_log = { 'aw-1': { $id: 'aw-1', action: 'badge.grant', refId: 'aw-1', detail: '+20 XP · Giúp bạn' } };
+  s.awards['aw-1'].reason = 'Giúp bạn';
+  return s;
+};
+
 test('a request that fails after any one of its writes is finished by its replay, with no duplicate XP or audit rows', async () => {
   // Replay: the four write requests below, run once uninterrupted, then once per write index k with write k failing once
   // (after the assessment insert, between a signal/award change and its XP or audit row, before the summary, ...);
@@ -251,13 +268,6 @@ test('a request that fails after any one of its writes is finished by its replay
     svc => svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }),
     svc => svc.revokeBadge('teacher', { id: 'aw-2', reason: 'Trao nhầm học sinh' }),
   ];
-  const seeded = () => {
-    const s = twoOutcomeSeed();
-    s.xp_events = { 'xp-aw-1': { $id: 'xp-aw-1', studentId: 'stu-01', delta: 20, kind: 'badge', awardId: 'aw-1', idempotencyKey: 'award:aw-1' } };
-    s.audit_log = { 'aw-1': { $id: 'aw-1', action: 'badge.grant', refId: 'aw-1', detail: '+20 XP · Giúp bạn' } };
-    s.awards['aw-1'].reason = 'Giúp bạn';
-    return s;
-  };
   const ledger = db => JSON.stringify({
     records: rowsIn(db, 'assessment_records').map(r => [r.$id, r.status]).sort(),
     conditions: rowsIn(db, 'condition_states').map(r => [r.$id, r.state]).sort(),
@@ -265,10 +275,10 @@ test('a request that fails after any one of its writes is finished by its replay
     awards: rowsIn(db, 'awards').map(r => [r.$id, !!r.revokedAt]).sort(),
     xp: rowsIn(db, 'xp_events').map(r => [r.idempotencyKey, r.delta]).sort(),
     audit: rowsIn(db, 'audit_log').map(r => [r.action, r.refId, r.detail]).sort(),
-    summary: (({ updatedAt, ...rest }) => rest)(db.tables.student_summaries['stu-01']),
+    summary: (({ updatedAt, $createdAt, $updatedAt, ...rest }) => rest)(db.tables.student_summaries["stu-01"]),
   });
   const run = async (failAt, lostReply = false) => {
-    const db = fakeDb(seeded(), { failAt, lostReply });
+    const db = fakeDb(settledSeed(), { failAt, lostReply });
     const svc = createService(null, { db, teams });
     let failed = 0;
     for (const step of steps) await step(svc).catch(async e => { assert.equal(e.code, 500, e.message); failed++; await step(svc); });
@@ -281,4 +291,41 @@ test('a request that fails after any one of its writes is finished by its replay
     assert.equal(failed, 1, `write ${k} was reached`);
     assert.equal(ledger(db), ledger(base.db), `${lostReply ? 'lost reply' : 'failure'} at write ${k}`);
   }
+});
+
+test('a revoke whose XP and audit failed is finished by its replay even after more than 100 newer revoked awards', async () => {
+  // Replay: grant aw-old, revoke it with the XP write failing (award already revoked), then 101 newer granted-and-revoked
+  // awards (with their XP/audit), then replay revokeBadge(aw-old).
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  await svc.grantBadge('teacher', { id: 'aw-old', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+  db.failNext(2);
+  await assert.rejects(svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' }), e => e.code === 500);
+  for (let i = 0; i < 101; i++) {
+    await svc.grantBadge('teacher', { id: `aw-n${i}`, studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+    await svc.revokeBadge('teacher', { id: `aw-n${i}`, reason: 'Trao nhầm học sinh' });
+  }
+  const before = rowsIn(db, 'xp_events').length;
+  const again = await svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' });
+  assert.equal(again.replay, true);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-old').map(e => e.delta).sort(), [-20, 20]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-old').map(a => a.action).sort(), ['badge.grant', 'badge.revoke']);
+  assert.equal(rowsIn(db, 'xp_events').length, before + 1);
+  await svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' });
+  assert.equal(rowsIn(db, 'xp_events').length, before + 1, 'a second replay writes nothing');
+});
+
+test('a grant whose XP failed is finished when the same badge is granted again under another request id', async () => {
+  // Replay: grantBadge(aw-x) inserts the award and fails on its XP write; grantBadge(aw-y) for the same badge follows, twice.
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  db.failNext(2);
+  await assert.rejects(svc.grantBadge('teacher', { id: 'aw-x', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }), e => e.code === 500);
+  for (let i = 0; i < 2; i++) {
+    const out = await svc.grantBadge('teacher', { id: 'aw-y', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+    assert.deepEqual([out.replay, out.award.$id, out.summary.totalXp], [true, 'aw-x', 40]);
+  }
+  assert.equal(db.tables.awards['aw-y'], undefined);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-x').map(e => e.delta), [20]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-x').map(a => a.action), ['badge.grant']);
 });

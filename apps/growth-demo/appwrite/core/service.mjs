@@ -63,13 +63,18 @@ export function createService(client, { db = new TablesDB(client), teams = new T
     const haveXp = new Set(xps.map(x => x.idempotencyKey)), haveLog = new Set(logs.map(x => x.$id));
     for (const d of due) await apply(student, actorId, d, { skipXp: haveXp.has(d.xp[3]), skipLog: haveLog.has(d.log[5]) });
   }
-  // Live awards plus the most recently revoked ones (a failed request's relock/revoke is among its latest writes).
+  async function listAll(databaseId, tableId, queries) {
+    const out = [];
+    for (;;) {
+      const page = await list(databaseId, tableId, [...queries, ...(out.length ? [Query.cursorAfter(out.at(-1).$id)] : [])]);
+      out.push(...page);
+      if (page.length < 500) return out;
+    }
+  }
+  // The student's whole award history, paged: a failed request's award or relock is repaired however many rows came after it.
   async function settleAwards(student, actorId) {
-    const [badges, live, revoked] = await Promise.all([
-      list(A, 'badges'), liveAwards(student),
-      db.listRows({ databaseId: A, tableId: 'awards', queries: [Query.equal('studentId', student.$id), Query.isNotNull('revokedAt'), Query.orderDesc('$updatedAt'), Query.limit(100)] }).then(rowsOf),
-    ]);
-    await settle(student, actorId, [...live, ...revoked].map(row => ({ row, f: awardFollowUps(row, badges.find(b => b.code === row.badgeCode)) })));
+    const [badges, awards] = await Promise.all([list(A, 'badges'), listAll(A, 'awards', [Query.equal('studentId', student.$id)])]);
+    await settle(student, actorId, awards.map(row => ({ row, f: awardFollowUps(row, badges.find(b => b.code === row.badgeCode)) })));
   }
 
   // One outcome_mastered signal per uninterrupted mastery interval (as lib/signals.ts): revoked when mastery breaks, a new one when it returns.
@@ -202,18 +207,20 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const student = await getRow(A, 'students', studentId);
       if (!student) throw new RuleError('student_not_found', 'Không tìm thấy học sinh.', 404);
       await authorize(userId, student.classId);
-      const existing = await getRow(A, 'awards', id);
-      if (existing) {
+      // Same request id, or the badge is already held (maybe from a request that failed after its insert): finish, don't grant.
+      const held = async award => {
         const summary = await syncAchievements(student, userId);
         await settleAwards(student, userId);
-        return { award: existing, summary, replay: true };
-      }
+        return { award, summary, replay: true };
+      };
+      const existing = await getRow(A, 'awards', id);
+      if (existing) return held(existing);
       const badge = await one(db, [A, 'badges'], [Query.equal('code', badgeId), Query.equal('status', 'published')]);
       if (!badge) throw new RuleError('badge_not_eligible', 'Chưa đủ điều kiện nhận huy hiệu này.');
       if (badge.rule !== 'manual') throw new RuleError('badge_automatic', 'Huy hiệu này mở khóa tự động từ kết quả outcome, không trao tay.');
       if (String(reason ?? '').trim().length < MIN_REASON) throw new RuleError('reason_short', 'Vui lòng ghi lý do ít nhất 8 ký tự.');
       const active = await one(db, [A, 'awards'], [Query.equal('studentId', studentId), Query.equal('badgeCode', badgeId), Query.isNull('revokedAt')]);
-      if (active) return { award: active, summary: await syncAchievements(student, userId), replay: true };
+      if (active) return held(active);
       const award = await db.createRow({ databaseId: A, tableId: 'awards', rowId: id, data: { studentId, badgeCode: badgeId, classId: student.classId, xp: badge.xpReward, tier: 1, reason: reason.trim(), source: 'manual', signalId: null, awardedBy: userId, idempotencyKey: id }, permissions: readFor(student.classId) });
       await apply(student, userId, awardFollowUps(award, badge).on);
       const summary = await syncAchievements(student, userId);
