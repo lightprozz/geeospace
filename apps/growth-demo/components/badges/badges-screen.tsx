@@ -14,7 +14,7 @@ const categories = ['Năng lực', 'Khám phá', 'Ghi nhận'] as const;
 const NEW_MS = 3 * 24 * 3600 * 1000;
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
-export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ', outcomes, canManage = true, actorName = 'Giáo viên' }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string; outcomes?: CatalogOutcome[]; canManage?: boolean; actorName?: string }) {
+export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ', outcomes, canManage = true, actorName = 'Giáo viên', persist = true }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string; outcomes?: CatalogOutcome[]; canManage?: boolean; actorName?: string; persist?: boolean }) {
  const onChange = useRef(onStoreChange);
  useEffect(() => { onChange.current = onStoreChange; }, [onStoreChange]);
  const [store, setStore] = useState<BadgeStore>(EMPTY_STORE);
@@ -32,13 +32,13 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  useEffect(() => {
   const frame=requestAnimationFrame(()=>{
   let next = EMPTY_STORE;
-  try { next = parseStore(localStorage.getItem(STORE_KEY)); } catch {}
+  if (persist) try { next = parseStore(localStorage.getItem(STORE_KEY)); } catch {}
   for (const s of students) if (!next.seen[s.id]) next = markSeen({ ...next, seen: { ...next.seen, [s.id]: [`rank:${levelFor(totalXp(signals, next, s.id)).level}`] } }, s.id, badgeStatuses(signals, next, s.id));
   setStore(next); setReady(true);
   });return()=>cancelAnimationFrame(frame);
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
- useEffect(() => { if (!ready) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready]);
+ useEffect(() => { if (!ready) return; if (persist) try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready, persist]);
 
  const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id, outcomes) : [], [signals, store, student, outcomes]);
  useEffect(() => { if (!ready) return; let next = reconcileAll(store, signals, students.map(s => s.id)); for (const st of students) if (!(next.seen[st.id] ?? []).some(k => k.startsWith('rank:'))) next = { ...next, seen: { ...next.seen, [st.id]: [...(next.seen[st.id] ?? []), `rank:${levelFor(totalXp(signals, next, st.id)).level}`] } }; if (next !== store) { const frame = requestAnimationFrame(() => setStore(next)); return () => cancelAnimationFrame(frame); } }, [ready, store, signals, students]);
