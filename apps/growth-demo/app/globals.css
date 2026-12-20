@@ -12,6 +12,8 @@
 /* Keep decorative art and grid intrinsic widths inside the viewport. */
 .main-shell, main, .panel, .overview-grid, .hero-copy { min-width:0; }
 .hero { overflow:hidden; }
+/* Keep absolute screen-reader labels inside the table's scroll container. */
+.cohort-table { position:relative; }
 .modal { width:min(650px,calc(100vw - 32px)); max-width:calc(100vw - 32px); }
 .modal-heading { align-items:flex-start; }
 .modal-heading>div { min-width:0; }
