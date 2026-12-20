@@ -7,7 +7,9 @@ import { TablesDB, Teams, Permission, Role } from 'node-appwrite';
 import { databases, CLASS_ID, TEAMS } from './schema.mjs';
 import { serverClient } from './core/service.mjs';
 import { rowId as safeId } from './core/rules.mjs';
-import { students, outcomes, criteria, badges } from '../lib/model.ts';
+import { students, outcomes, criteria } from '../lib/model.ts';
+import { badgeCatalog, LEVEL_XP, ranks } from '../lib/badges.ts';
+import { badgeRows, levelRows } from './seed/ui-catalog.mjs';
 import { createSeedWriter } from './core/seed-writer.mjs';
 
 const { APPWRITE_ENDPOINT: endpoint, APPWRITE_PROJECT_ID: projectId, APPWRITE_API_KEY: key } = process.env;
@@ -57,8 +59,14 @@ async function provisionSchema() {
         await db.updateTable({ databaseId: d.id, tableId: t.id, name: t.id, permissions, rowSecurity });
       });
       // Appwrite checks the row-size budget before the duplicate key, so existing columns must be skipped, not retried for a 409.
-      const existing = new Set((await db.listColumns({ databaseId: d.id, tableId: t.id })).columns.map(c => c.key));
-      for (const c of t.columns) if (!existing.has(c.key)) await createColumn(d.id, t.id, c);
+      const existing = new Map((await db.listColumns({ databaseId: d.id, tableId: t.id })).columns.map(c => [c.key, c]));
+      for (const c of t.columns) {
+        const cur = existing.get(c.key);
+        if (!cur) await createColumn(d.id, t.id, c);
+        else if (c.type === 'enum' && String(cur.elements) !== String(c.elements)) {
+          await db.updateEnumColumn({ databaseId: d.id, tableId: t.id, key: c.key, elements: c.elements, required: !!c.required, xdefault: null });
+        }
+      }
       await waitColumns(d.id, t.id);
       for (const ix of t.indexes) await ignore409(db.createIndex({ databaseId: d.id, tableId: t.id, key: ix.key, type: ix.type, columns: ix.columns }));
       console.log(`✓ ${d.id}.${t.id}`);
@@ -95,14 +103,12 @@ async function seed() {
     for (const [i, [phase, kind, params]] of rules.entries()) await upsert('learning', 'condition_rules', safeId(`${code}-r${i}`), { instrumentCode: code, phase, kind, params: JSON.stringify(params), sort: i });
   }
 
-  for (const [i, b] of badges.entries()) await upsert('achievements', 'badges', b.id, { code: b.id, name: b.name, description: b.description, category: b.category, xpReward: b.xp, color: b.color, iconKey: b.icon, rule: b.rule, rarity: b.xp >= 80 ? 'rare' : 'common', status: 'published', sortOrder: i });
-  for (const [level, xpRequired, rankKey, rankNameVi] of [[1, 0, 'seed', 'Mầm'], [2, 150, 'sprout', 'Chồi'], [3, 300, 'leaf', 'Lá'], [4, 450, 'blossom', 'Hoa'], [5, 600, 'star', 'Ngôi sao']]) {
-    await upsert('achievements', 'levels', `level-${level}`, { level, xpRequired, rankKey, rankNameVi });
-  }
+  for (const b of badgeRows(badgeCatalog)) await upsert('achievements', 'badges', b.code, b);
+  for (const l of levelRows(LEVEL_XP, ranks)) await upsert('achievements', 'levels', `level-${l.level}`, l);
   for (const s of students) {
     await upsert('achievements', 'students', s.id, { fullName: s.name, initials: s.initials, color: s.color, classId: CLASS_ID, attendance: s.attendance, lessons: s.lessons, baseXp: s.baseXp, skillBaseline: s.skills }, classRead);
   }
-  console.log(`✓ seed: ${outcomes.length} assessable + ${catalog.outcomes.length} catalog outcomes, ${badges.length} badges, ${students.length} students`);
+  console.log(`✓ seed: ${outcomes.length} assessable + ${catalog.outcomes.length} catalog outcomes, ${badgeCatalog.length} badges, ${LEVEL_XP.length} levels, ${students.length} students`);
 }
 
 await provisionSchema();

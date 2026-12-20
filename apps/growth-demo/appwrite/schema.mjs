@@ -55,8 +55,8 @@ export const databases = [
         s('conditionsJson', 2000, { required: true }), d('evaluatedAt', { required: true }),
       ], indexes: [idx('student_outcome_u', ['studentId', 'outcomeCode'], 'unique')] },
       { id: 'outcome_signals', ...LEDGER, columns: [
-        s('studentId', 36, { required: true }), e('type', ['first_valid_assessment', 'outcome_secured'], { required: true }), s('outcomeCode', 80), s('skill', 40),
-        s('instrumentCode', 80), i('instrumentVersion'), s('evidenceIds', 36, { array: true }), d('emittedAt', { required: true }), d('revokedAt'), s('idempotencyKey', 128, { required: true }),
+        s('studentId', 36, { required: true }), e('type', ['outcome_mastered'], { required: true }), s('outcomeCode', 80), s('skill', 40),
+        s('instrumentCode', 80), i('instrumentVersion'), i('conditionPolicyVersion'), s('evidenceIds', 36, { array: true }), d('emittedAt', { required: true }), d('revokedAt'), s('idempotencyKey', 128, { required: true }),
       ], indexes: [idx('idem_u', ['idempotencyKey'], 'unique'), idx('student_type', ['studentId', 'type'])] },
     ],
   },
@@ -70,21 +70,21 @@ export const databases = [
       ], indexes: [idx('class', ['classId'])] },
       { id: 'badges', ...CATALOG, columns: [
         s('code', 40, { required: true }), s('name', 120, { required: true }), s('description', 500), s('category', 40), i('xpReward', { required: true }),
-        s('color', 20), s('iconKey', 40), e('rule', ['first', 'speaking', 'explorer', 'attendance', 'manual'], { required: true }),
+        s('color', 20), s('iconKey', 40), e('rule', ['mastered_count', 'skill', 'distinct_skills', 'manual'], { required: true }), s('ruleParams', 200), b('hidden'),
         e('rarity', ['common', 'rare', 'epic', 'legendary']), e('status', ['draft', 'published', 'retired'], { required: true }), i('sortOrder'),
       ], indexes: [idx('code_u', ['code'], 'unique')] },
       { id: 'levels', ...CATALOG, columns: [i('level', { required: true }), i('xpRequired', { required: true }), s('rankKey', 20), s('rankNameVi', 40)], indexes: [idx('level_u', ['level'], 'unique')] },
       { id: 'awards', ...LEDGER, columns: [
         s('studentId', 36, { required: true }), s('badgeCode', 40, { required: true }), s('classId', 36, { required: true }), i('xp', { required: true }),
-        s('reason', 500, { required: true }), e('source', ['manual', 'rule'], { required: true }), s('signalId', 36), s('awardedBy', 36, { required: true }),
+        s('reason', 500, { required: true }), e('source', ['manual', 'rule'], { required: true }), i('tier'), s('signalId', 36), s('awardedBy', 36, { required: true }),
         d('revokedAt'), s('revokedBy', 36), s('revokeReason', 500), s('idempotencyKey', 64, { required: true }),
       ], indexes: [idx('idem_u', ['idempotencyKey'], 'unique'), idx('student_badge', ['studentId', 'badgeCode']), idx('class', ['classId'])] },
       { id: 'xp_events', ...LEDGER, columns: [
-        s('studentId', 36, { required: true }), i('delta', { required: true }), e('kind', ['badge', 'badge_revoke', 'classroom_reward', 'adjustment'], { required: true }),
-        s('awardId', 36), s('classId', 36, { required: true }), s('createdBy', 36, { required: true }), s('idempotencyKey', 64, { required: true }),
+        s('studentId', 36, { required: true }), i('delta', { required: true }), e('kind', ['mastery', 'mastery_revoke', 'badge', 'badge_revoke', 'classroom_reward', 'adjustment'], { required: true }),
+        s('awardId', 36), s('signalId', 36), s('classId', 36, { required: true }), s('createdBy', 36, { required: true }), s('idempotencyKey', 64, { required: true }),
       ], indexes: [idx('idem_u', ['idempotencyKey'], 'unique'), idx('student', ['studentId'])] },
       { id: 'student_summaries', ...LEDGER, columns: [
-        s('classId', 36, { required: true }), i('totalXp', { required: true }), i('level', { required: true }), s('rankKey', 20), i('badgeCount', { required: true }), d('updatedAt', { required: true }),
+        s('classId', 36, { required: true }), i('totalXp', { required: true }), i('level', { required: true }), s('rankKey', 20), i('badgeCount', { required: true }), i('masteredCount'), d('updatedAt', { required: true }),
       ], indexes: [idx('class_xp', ['classId', 'totalXp'])] },
       { id: 'audit_log', ...LEDGER, columns: [
         s('actorId', 36, { required: true }), s('action', 40, { required: true }), s('studentId', 36), s('title', 255, { required: true }), s('detail', 1000),

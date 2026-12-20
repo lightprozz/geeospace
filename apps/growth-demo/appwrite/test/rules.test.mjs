@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { weightedScore, validateAssessment, conditionState, badgeEligible, effective, RuleError } from '../core/rules.mjs';
+import { weightedScore, validateAssessment, conditionState, badgeSkill, progress, effective, RuleError } from '../core/rules.mjs';
 
 const criteria = [{ weight: 40, sort: 0 }, { weight: 35, sort: 1 }, { weight: 25, sort: 2 }];
 const ctx = (existing = [], student = { $id: 'stu-01', classId: 'demo-a1', attendance: 8, lessons: 6 }) => ({
@@ -42,12 +42,24 @@ test('condition state needs two distinct passing sessions', () => {
   assert.equal(conditionState({ attendance: 2, lessons: 2 }, [], []).state, 'not_eligible');
 });
 
-test('badge rules read derived outcome state', () => {
-  const student = { attendance: 8 };
-  assert.equal(badgeEligible({ rule: 'first' }, { student, validCount: 0, secured: [] }), false);
-  assert.equal(badgeEligible({ rule: 'speaking' }, { student, validCount: 2, secured: [{ skill: 'Nói' }] }), true);
-  assert.equal(badgeEligible({ rule: 'explorer' }, { student, validCount: 2, secured: [{ skill: 'Nói' }, { skill: 'Nói' }] }), false);
-  assert.equal(badgeEligible({ rule: 'attendance' }, { student, validCount: 0, secured: [] }), true);
+test('badge tiers read only live outcome_mastered signals with evidence', () => {
+  const badges = [
+    { code: 'collector', rule: 'mastered_count', ruleParams: '{"tiers":[2,4,6]}', xpReward: 40, sortOrder: 0 },
+    { code: 'brave-voice', rule: 'skill', ruleParams: '{"skill":"speaking"}', xpReward: 60, sortOrder: 1 },
+    { code: 'explorer', rule: 'distinct_skills', ruleParams: '{"count":2}', xpReward: 100, sortOrder: 2 },
+    { code: 'kind-friend', rule: 'manual', ruleParams: '{}', xpReward: 20, sortOrder: 3 },
+  ];
+  const levels = [{ level: 1, xpRequired: 0, rankKey: 'seed' }, { level: 2, xpRequired: 60, rankKey: 'seed' }, { level: 3, xpRequired: 140, rankKey: 'sprout' }];
+  const sig = (id, outcomeCode, skill, extra = {}) => ({ $id: id, type: 'outcome_mastered', outcomeCode, skill, evidenceIds: ['r'], emittedAt: `2026-01-0${id}`, revokedAt: null, ...extra });
+  const signals = [sig('1', 'a', 'speaking'), sig('2', 'a', 'speaking'), sig('3', 'b', 'listening', { revokedAt: '2026-02-01' }), sig('4', 'c', 'listening', { evidenceIds: [] }), sig('5', 'd', 'speaking')];
+  const p = progress({ badges, signals, manualAwards: [{ badgeCode: 'kind-friend' }], levels });
+  assert.deepEqual(p.statuses.map(s => [s.badge.code, s.tier]), [['collector', 1], ['brave-voice', 1], ['explorer', 0], ['kind-friend', 1]]);
+  assert.equal(p.masteredCount, 2);
+  assert.equal(p.totalXp, 2 * 50 + 40 + 60 + 20);
+  assert.deepEqual([p.level, p.rankKey], [3, 'sprout']);
+  assert.equal(p.statuses[0].tierSignals[0].$id, '5');
+  assert.deepEqual(['Nghe', 'Nói', 'Đọc', 'Viết'].map(s => badgeSkill(s, 'demo')), ['listening', 'speaking', 'reading', 'writing']);
+  assert.equal(badgeSkill('Đọc', 'demo-phonics-v1'), 'phonics');
 });
 
 test('row ids stay valid and stable', async () => {

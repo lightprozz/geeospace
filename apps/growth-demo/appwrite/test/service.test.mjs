@@ -25,7 +25,7 @@ function fakeDb(seed) {
     return row;
   };
   return {
-    calls,
+    calls, tables,
     listRows: async ({ tableId, queries }) => ({ rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))) }),
     getRow: async ({ tableId, rowId }) => rows(tableId)[rowId] ?? Promise.reject(Object.assign(new Error('not found'), { code: 404 })),
     createRow: write('create'), updateRow: write('update'), upsertRow: write('upsert'),
@@ -34,18 +34,24 @@ function fakeDb(seed) {
 const teams = { listMemberships: async () => ({ memberships: [{ confirm: true }] }) };
 const seed = () => ({
   students: { 'stu-01': { $id: 'stu-01', classId: 'demo-a1', attendance: 8, lessons: 6, baseXp: 100 } },
-  outcomes: { 'M0-U2-L': { $id: 'M0-U2-L', code: 'M0-U2-L', kind: 'assessable', title: 'Body parts', skill: 'listening', status: 'active' } },
+  outcomes: { 'M0-U2-L': { $id: 'M0-U2-L', code: 'M0-U2-L', kind: 'assessable', title: 'Body parts', skill: 'Nghe', status: 'active' } },
   assessment_instruments: { 'li-v1': { $id: 'li-v1', code: 'li', version: 1, outcomeCodes: ['M0-U2-L'], mode: 'objective', status: 'active', itemsJson: JSON.stringify([{ choices: ['ears', 'eyes'], correct: 'ears' }, { choices: ['ears', 'eyes'], correct: 'eyes' }]) } },
-  badges: { first: { $id: 'first', code: 'first', name: 'First', rule: 'first', xpReward: 20, status: 'published' } },
+  badges: {
+    'first-step': { $id: 'first-step', code: 'first-step', name: 'Bước đầu tỏa sáng', rule: 'mastered_count', ruleParams: '{"tiers":[1]}', xpReward: 30, status: 'published', sortOrder: 0 },
+    'sharp-ears': { $id: 'sharp-ears', code: 'sharp-ears', name: 'Đôi tai tinh tường', rule: 'skill', ruleParams: '{"skill":"listening"}', xpReward: 40, status: 'published', sortOrder: 1 },
+    'kind-friend': { $id: 'kind-friend', code: 'kind-friend', name: 'Người bạn tuyệt vời', rule: 'manual', ruleParams: '{}', xpReward: 20, status: 'published', sortOrder: 2 },
+    'bright-idea': { $id: 'bright-idea', code: 'bright-idea', name: 'Ý tưởng lấp lánh', rule: 'manual', ruleParams: '{}', xpReward: 20, status: 'published', sortOrder: 3 },
+  },
+  levels: Object.fromEntries([0, 60, 140].map((xpRequired, i) => [`level-${i + 1}`, { $id: `level-${i + 1}`, level: i + 1, xpRequired, rankKey: i < 2 ? 'seed' : 'sprout', rankNameVi: i < 2 ? 'Hạt mầm' : 'Chồi non' }])),
   assessment_records: { 'as-0': { $id: 'as-0', studentId: 'stu-01', outcomeCode: 'M0-U2-L', session: '2026-12-01', formId: 'A', responses: ['ears', 'eyes'], correctCount: 2, score: 100, status: 'valid' } },
-  awards: { 'aw-1': { $id: 'aw-1', studentId: 'stu-01', classId: 'demo-a1', xp: 20, revokedAt: null } },
+  awards: { 'aw-1': { $id: 'aw-1', studentId: 'stu-01', badgeCode: 'kind-friend', classId: 'demo-a1', xp: 20, tier: 1, source: 'manual', revokedAt: null } },
 });
 const audit = db => db.calls.filter(c => c.tableId === 'audit_log').map(c => c.data.action);
 
 test('badge grant and revoke log audit rows with their action', async () => {
   const db = fakeDb(seed());
   const svc = createService(null, { db, teams });
-  await svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'first', reason: 'Lần đầu đạt' });
+  await svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
   await svc.revokeBadge('teacher', { id: 'aw-1', reason: 'Trao nhầm lớp' });
   assert.deepEqual(audit(db), ['badge.grant', 'badge.revoke']);
 });
@@ -62,4 +68,40 @@ test('assessment finds its instrument via contains on the outcomeCodes array and
 test('empty payload is a rule error, not a server error', async () => {
   const svc = createService(null, { db: fakeDb(seed()), teams });
   await assert.rejects(svc.createAssessment('teacher', {}), e => e.code === 'id_invalid' && e.status === 400);
+});
+
+const rowsIn = (db, tableId) => Object.values(db.tables?.[tableId] ?? {});
+
+test('mastery emits outcome_mastered, unlocks rule badges with UI XP, and a correction relocks them', async () => {
+  const db = fakeDb(seed());
+  const svc = createService(null, { db, teams });
+  const pass = { studentId: 'stu-01', outcomeId: 'M0-U2-L', session: '2026-12-10', formId: 'B', responses: ['ears', 'eyes'], evidence: 'Quan sát trên lớp' };
+  const won = await svc.createAssessment('teacher', { ...pass, id: 'as-1' });
+  assert.equal(won.condition.state, 'achieved');
+  const signal = db.calls.find(c => c.tableId === 'outcome_signals' && c.kind === 'create');
+  assert.equal(signal.rowId, 'signal-stu-01-M0-U2-L');
+  assert.deepEqual([signal.data.type, signal.data.skill, signal.data.evidenceIds], ['outcome_mastered', 'listening', ['as-0', 'as-1']]);
+  const ruleAwards = db.calls.filter(c => c.tableId === 'awards' && c.kind === 'create').map(c => [c.data.badgeCode, c.data.source, c.data.xp]);
+  assert.deepEqual(ruleAwards, [['first-step', 'rule', 30], ['sharp-ears', 'rule', 40]]);
+  // 50 mastery + 30 + 40 rule badges + 20 manual kind-friend = 140 → level 3 (Chồi non).
+  assert.deepEqual([won.summary.totalXp, won.summary.level, won.summary.rankKey, won.summary.badgeCount, won.summary.masteredCount], [140, 3, 'sprout', 3, 1]);
+
+  await assert.rejects(svc.grantBadge('teacher', { id: 'aw-9', studentId: 'stu-01', badgeId: 'sharp-ears', reason: 'Trao tay thử nghiệm' }), e => e.code === 'badge_automatic');
+  const ruleAwardId = db.calls.find(c => c.tableId === 'awards' && c.data.source === 'rule').rowId;
+  await assert.rejects(svc.revokeBadge('teacher', { id: ruleAwardId, reason: 'Thu hồi tay thử nghiệm' }), e => e.code === 'badge_automatic');
+
+  const lost = await svc.createAssessment('teacher', { ...pass, id: 'as-2', supersedes: 'as-1', responses: ['ears', 'ears'] });
+  assert.equal(lost.condition.state, 'assessed');
+  assert.ok(db.calls.some(c => c.tableId === 'outcome_signals' && c.kind === 'update' && c.rowId === 'signal-stu-01-M0-U2-L' && c.data.revokedAt));
+  assert.equal(db.calls.filter(c => c.tableId === 'awards' && c.kind === 'update' && c.data.revokedAt).length, 2);
+  const deltas = db.calls.filter(c => c.tableId === 'xp_events').map(c => `${c.data.kind}:${c.data.delta}`);
+  assert.deepEqual(deltas, ['mastery:50', 'badge:30', 'badge:40', 'mastery_revoke:-50', 'badge_revoke:-30', 'badge_revoke:-40']);
+  assert.deepEqual([lost.summary.totalXp, lost.summary.level], [20, 1]);
+  assert.deepEqual(audit(db), ['assessment.create', 'outcome.mastered', 'badge.unlock', 'badge.unlock', 'assessment.create', 'outcome.revoked', 'badge.relock', 'badge.relock', 'rank.down']);
+
+  // Mastery returning opens a new interval: a new signal row, not a restored one.
+  await svc.createAssessment('teacher', { ...pass, id: 'as-3', session: '2026-12-12', formId: 'B' });
+  const signals = db.calls.filter(c => c.tableId === 'outcome_signals' && c.kind === 'create');
+  assert.equal(signals.length, 2);
+  assert.notEqual(signals[1].rowId, signals[0].rowId);
 });
