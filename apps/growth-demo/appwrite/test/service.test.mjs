@@ -49,3 +49,12 @@ test('badge grant and revoke log audit rows with their action', async () => {
   await svc.revokeBadge('teacher', { id: 'aw-1', reason: 'Trao nhầm lớp' });
   assert.deepEqual(audit(db), ['badge.grant', 'badge.revoke']);
 });
+
+test('assessment finds its instrument via contains on the outcomeCodes array and logs the write', async () => {
+  const db = fakeDb(seed());
+  const svc = createService(null, { db, teams });
+  const out = await svc.createAssessment('teacher', { id: 'as-1', studentId: 'stu-01', outcomeId: 'M0-U2-L', session: '2026-12-10', formId: 'B', responses: ['ears', 'ears'], evidence: 'Quan sát trên lớp' });
+  assert.equal(out.record.instrumentCode, 'li');
+  assert.equal(out.record.correctCount, 1);
+  assert.deepEqual(audit(db), ['assessment.create']);
+});
