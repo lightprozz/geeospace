@@ -68,23 +68,25 @@ export function createService(client, { db = new TablesDB(client), teams = new T
 
   // Rule badges are awarded and relocked by the server from live signals; manual awards only change through grant/revoke.
   async function syncAchievements(student, actorId) {
-    let [badges, levels, signals, awards, prev] = await Promise.all([
+    const [badges, levels, signals, awards, prev] = await Promise.all([
       list(A, 'badges', [Query.equal('status', 'published')]), list(A, 'levels'),
       list(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]),
-      list(A, 'awards', [Query.equal('studentId', student.$id)]),
+      list(A, 'awards', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]),
       getRow(A, 'student_summaries', student.$id),
     ]);
-    const everRule = awards.filter(a => a.source === 'rule');
-    awards = awards.filter(a => !a.revokedAt);
     const p = progress({ badges, signals, manualAwards: awards.filter(a => a.source === 'manual'), levels });
     const perms = readFor(student.classId);
     const want = p.statuses.filter(s => s.badge.rule !== 'manual').flatMap(s => s.tierSignals.map((sig, i) => ({ badge: s.badge, maxTier: s.maxTier, tier: i + 1, signalId: sig?.$id ?? null })));
-    const ruleAwards = awards.filter(a => a.source === 'rule');
+    // Oldest active rule award per badge tier is kept; later duplicates (from syncs racing on different snapshots) are relocked below.
+    const byAge = (a, b) => String(a.$createdAt ?? '').localeCompare(String(b.$createdAt ?? '')) || a.$id.localeCompare(b.$id);
+    const ruleAwards = awards.filter(a => a.source === 'rule').sort(byAge);
+    const kept = new Map();
+    for (const a of ruleAwards) if (!kept.has(`${a.badgeCode}:${a.tier ?? 1}`)) kept.set(`${a.badgeCode}:${a.tier ?? 1}`, a);
     for (const w of want) {
-      if (ruleAwards.some(a => a.badgeCode === w.badge.code && (a.tier ?? 1) === w.tier)) continue;
-      // Deterministic per (student, badge, tier, unlock count): a concurrent sync computing the same unlock hits 409 and leaves it to the winner.
-      const round = everRule.filter(a => a.badgeCode === w.badge.code && (a.tier ?? 1) === w.tier).length;
-      const id = rowId(`rule-${student.$id}-${w.badge.code}-${w.tier}-${round}`);
+      if (kept.has(`${w.badge.code}:${w.tier}`)) continue;
+      // Keyed by the signal that unlocks the tier: a new unlock always comes from a signal that never unlocked this tier before,
+      // so the id needs no award history, and a concurrent sync computing the same unlock hits 409 and leaves it to the winner.
+      const id = rowId(`rule-${student.$id}-${w.badge.code}-${w.tier}-${w.signalId}`);
       const label = w.maxTier > 1 ? `${w.badge.name} cấp ${w.tier}` : w.badge.name;
       const created = await db.createRow({ databaseId: A, tableId: 'awards', rowId: id, permissions: perms, data: {
         studentId: student.$id, badgeCode: w.badge.code, classId: student.classId, xp: w.badge.xpReward, tier: w.tier, reason: 'Mở khóa tự động từ tín hiệu outcome',
@@ -95,8 +97,10 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       await log('badge.unlock', actorId, student.classId, student.$id, `Mở khóa ${label}`, `+${w.badge.xpReward} XP`, 'awards', id);
     }
     for (const a of ruleAwards) {
-      if (want.some(w => w.badge.code === a.badgeCode && w.tier === (a.tier ?? 1))) continue;
-      await db.updateRow({ databaseId: A, tableId: 'awards', rowId: a.$id, data: { revokedAt: now(), revokedBy: actorId, revokeReason: 'Tín hiệu outcome đã bị thu hồi' } });
+      const tierKey = `${a.badgeCode}:${a.tier ?? 1}`;
+      const duplicate = kept.get(tierKey) !== a;
+      if (!duplicate && want.some(w => `${w.badge.code}:${w.tier}` === tierKey)) continue;
+      await db.updateRow({ databaseId: A, tableId: 'awards', rowId: a.$id, data: { revokedAt: now(), revokedBy: actorId, revokeReason: duplicate ? 'Bản trùng của cùng một cấp huy hiệu' : 'Tín hiệu outcome đã bị thu hồi' } });
       const relocked = await xpEvent(student, -a.xp, 'badge_revoke', { awardId: a.$id, signalId: a.signalId ?? null }, `revoke:${a.$id}`, actorId).then(() => true, e => (e.code === 409 ? false : Promise.reject(e)));
       if (!relocked) continue;
       await log('badge.relock', actorId, student.classId, student.$id, `Khóa lại ${badges.find(b => b.code === a.badgeCode)?.name ?? a.badgeCode}`, `−${a.xp} XP · tín hiệu outcome đã bị thu hồi`, 'awards', a.$id);
