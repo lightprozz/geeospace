@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
 
 // Minimal in-memory TablesDB double; enforces required audit columns and rejects equal() on array columns like Appwrite does.
-function fakeDb(seed, { afterList = async () => {} } = {}) {
+function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} } = {}) {
   const tables = structuredClone(seed);
   const calls = [];
   const rows = t => (tables[t] ??= {});
@@ -33,6 +33,7 @@ function fakeDb(seed, { afterList = async () => {} } = {}) {
     calls, tables,
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
+      await beforeList(tableId, queries);
       const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
       const found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit).map(r => ({ ...r }));
       await afterList(tableId, queries);
@@ -210,4 +211,25 @@ test('a sync whose inputs keep changing through every pass fails retryably, and 
   // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea (the contending awards are one manual badge).
   assert.deepEqual([again.summary.totalXp, again.summary.masteredCount], [160, 1]);
   assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
+});
+
+test('a sync whose award and signal reads straddle a concurrent mastery keeps that mastery\'s badges, once each', async () => {
+  // Replay: grantBadge(aw-2) takes its first ledger snapshot read, then as-l (stu-01's first mastery) runs to completion,
+  // then grantBadge takes its second read. Reading awards after the new mastery but signals before it relocked as-l's badges
+  // for good (their signal-keyed ids then 409 on every later pass).
+  let reads = 0, other;
+  const ledgerRead = (tableId, queries) => (tableId === 'outcome_signals' && !queries.some(q => q.includes('outcomeCode')))
+    || (tableId === 'awards' && queries.some(q => q.includes('isNull')) && !queries.some(q => q.includes('badgeCode')));
+  const db = fakeDb(twoOutcomeSeed(), { beforeList: async (tableId, queries) => {
+    if (ledgerRead(tableId, queries) && ++reads === 2) await (other = svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }));
+  } });
+  const svc = createService(null, { db, teams });
+  const granted = await svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+  await other;
+  const liveRule = rowsIn(db, 'awards').filter(a => a.source === 'rule' && !a.revokedAt).map(a => a.badgeCode).sort();
+  assert.deepEqual(liveRule, ['first-step', 'sharp-ears']);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.kind.startsWith('badge')).map(e => [e.kind, e.delta]).sort(), [['badge', 20], ['badge', 30], ['badge', 40]]);
+  // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea.
+  assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
+  assert.equal(granted.summary.totalXp, 160);
 });
