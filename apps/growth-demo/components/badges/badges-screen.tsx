@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Dialog as Primitive } from 'radix-ui';
 import { Check, ChevronRight, History, LockKeyhole, Sparkles, Trophy, Undo2 } from 'lucide-react';
 import { Button } from '../ui/button';
@@ -14,7 +14,9 @@ const categories = ['Năng lực', 'Khám phá', 'Ghi nhận'] as const;
 const NEW_MS = 3 * 24 * 3600 * 1000;
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
-export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void }) {
+export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ' }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string }) {
+ const onChange = useRef(onStoreChange);
+ useEffect(() => { onChange.current = onStoreChange; }, [onStoreChange]);
  const [store, setStore] = useState<BadgeStore>(EMPTY_STORE);
  const [ready, setReady] = useState(false);
  const [detail, setDetail] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
   setStore(next); setReady(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
- useEffect(() => { if (ready) try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} }, [store, ready]);
+ useEffect(() => { if (!ready) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready]);
 
  const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id) : [], [signals, store, student]);
  useEffect(() => { if (ready && student && !celebrate.length) { const fresh = newlyUnlocked(statuses, store, student.id); if (fresh.length) setCelebrate(fresh); } }, [ready, statuses, store, student, celebrate.length]);
@@ -66,7 +68,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
     <div className="gb-stats"><div><b>{mastered.length}</b><small>Outcome làm chủ</small></div><div><b>{unlocked.length}<i>/{badgeCatalog.length}</i></b><small>Huy hiệu</small></div><div><b>{Math.round(unlocked.length / badgeCatalog.length * 100)}%</b><small>Bộ sưu tập</small></div></div>
    </div>
    <div className="gb-journey"><h3>Hành trình hạng</h3><ol>{ranks.map(r => { const reached = lv.level >= r.from; const current = lv.rank.key === r.key; return <li key={r.key} className={`${reached ? 'reached' : ''} ${current ? 'current' : ''}`}><RankMedal rank={r} size={current ? 46 : 36} dim={!reached}/><span>{r.name}<small>Cấp {r.from}–{r.to}</small></span>{current && <em>Bạn ở đây</em>}</li>; })}</ol></div>
-   <div className="gb-how"><Sparkles size={15}/><p>XP chỉ đến từ <b>outcome làm chủ</b> (+{XP_PER_MASTERY}) và <b>huy hiệu</b>. Không ảnh hưởng điểm năng lực.</p></div>
+   <div className="gb-how"><Sparkles size={15}/><p><span className="gb-mode">{modeLabel}</span>XP chỉ đến từ <b>outcome làm chủ</b> (+{XP_PER_MASTERY}) và <b>huy hiệu</b>. Không ảnh hưởng điểm năng lực.</p></div>
   </aside>
   <div className="gb-main">
    {categories.map(cat => <section key={cat} className="gb-section">
