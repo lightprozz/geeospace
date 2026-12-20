@@ -12,6 +12,7 @@ const rowsOf = r => r.rows;
 const one = async (db, tableId, queries) => (await db.listRows({ databaseId: tableId[0], tableId: tableId[1], queries: [...queries, Query.limit(1)] })).rows[0] ?? null;
 const readFor = classId => [Permission.read(Role.team(`class-${classId}-teachers`)), Permission.read(Role.team(TEAMS.admins))];
 const now = () => new Date().toISOString();
+const MAX_SYNC_PASSES = 3;
 
 export function createService(client, { db = new TablesDB(client), teams = new Teams(client) } = {}) {
   const list = (databaseId, tableId, queries = []) => db.listRows({ databaseId, tableId, queries: [...queries, Query.limit(500)] }).then(rowsOf);
@@ -67,11 +68,26 @@ export function createService(client, { db = new TablesDB(client), teams = new T
   }
 
   // Rule badges are awarded and relocked by the server from live signals; manual awards only change through grant/revoke.
+  const liveSignals = student => list(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]);
+  const liveAwards = student => list(A, 'awards', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]);
+  // What the achievements are derived from: live signals and live manual awards (rule awards are this sync's own output).
+  const inputsKey = (signals, awards) => [...signals.map(x => x.$id), ...awards.filter(a => a.source === 'manual').map(a => a.$id)].sort().join(',');
+
+  // A concurrent write can land after this sync read its inputs and before it wrote; re-reading after the writes catches it,
+  // and another pass then overwrites the stale awards/summary. The writer of the last change always runs a pass that sees it.
   async function syncAchievements(student, actorId) {
+    for (let pass = 1; ; pass++) {
+      const { summary, seen } = await syncOnce(student, actorId);
+      if (pass >= MAX_SYNC_PASSES) return summary;
+      const [signals, awards] = await Promise.all([liveSignals(student), liveAwards(student)]);
+      if (inputsKey(signals, awards) === seen) return summary;
+    }
+  }
+
+  async function syncOnce(student, actorId) {
     const [badges, levels, signals, awards, prev] = await Promise.all([
       list(A, 'badges', [Query.equal('status', 'published')]), list(A, 'levels'),
-      list(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]),
-      list(A, 'awards', [Query.equal('studentId', student.$id), Query.isNull('revokedAt')]),
+      liveSignals(student), liveAwards(student),
       getRow(A, 'student_summaries', student.$id),
     ]);
     const p = progress({ badges, signals, manualAwards: awards.filter(a => a.source === 'manual'), levels });
@@ -111,7 +127,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const up = p.level > prev.level;
       await log(up ? 'rank.up' : 'rank.down', actorId, student.classId, student.$id, `${up ? 'Lên' : 'Xuống'} cấp ${p.level} · ${p.rankNameVi ?? ''}`.trim(), `Cấp ${prev.level} → ${p.level}`, 'student_summaries', student.$id);
     }
-    return summary;
+    return { summary, seen: inputsKey(signals, awards) };
   }
 
   return {
