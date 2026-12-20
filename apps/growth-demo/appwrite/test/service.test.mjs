@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
+import { rowId } from '../core/rules.mjs';
 
 // Minimal in-memory TablesDB double; enforces required audit columns and rejects equal() on array columns like Appwrite does.
 function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {}, failAt = 0, lostReply = false } = {}) {
@@ -328,4 +329,26 @@ test('a grant whose XP failed is finished when the same badge is granted again u
   assert.equal(db.tables.awards['aw-y'], undefined);
   assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-x').map(e => e.delta), [20]);
   assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-x').map(a => a.action), ['badge.grant']);
+});
+
+test('a mastery whose XP failed is finished by its replay even behind more than 500 older mastery intervals', async () => {
+  // Replay: 500 older, revoked M0-U2-L intervals (each with its XP and audit), then as-l emits interval 501 and fails on its
+  // mastery XP write, then as-l is replayed.
+  const s = settledSeed();
+  for (let i = 0; i < 500; i++) {
+    const id = `old-${i}`;
+    s.outcome_signals = { ...s.outcome_signals, [id]: { $id: id, studentId: 'stu-01', type: 'outcome_mastered', outcomeCode: 'M0-U2-L', evidenceIds: ['as-0'], emittedAt: '2026-11-01T00:00:00.000Z', revokedAt: '2026-11-02T00:00:00.000Z' } };
+    s.xp_events = { ...s.xp_events, [`m-${id}`]: { $id: `m-${id}`, studentId: 'stu-01', delta: 50, kind: 'mastery', signalId: id, idempotencyKey: `mastery:${id}` }, [`r-${id}`]: { $id: `r-${id}`, studentId: 'stu-01', delta: -50, kind: 'mastery_revoke', signalId: id, idempotencyKey: `mastery-revoke:${id}` } };
+    s.audit_log = { ...s.audit_log, [rowId(`log-mastered-${id}`)]: { $id: rowId(`log-mastered-${id}`), action: 'outcome.mastered', refId: id }, [rowId(`log-revoked-${id}`)]: { $id: rowId(`log-revoked-${id}`), action: 'outcome.revoked', refId: id } };
+  }
+  const db = fakeDb(s);
+  const svc = createService(null, { db, teams });
+  db.failNext(5); // record, assessment audit, condition state, signal, then its mastery XP
+  await assert.rejects(svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }), e => e.code === 500);
+  const fresh = rowsIn(db, 'outcome_signals').find(x => !x.revokedAt);
+  assert.equal(rowsIn(db, 'xp_events').filter(e => e.signalId === fresh.$id && e.kind === 'mastery').length, 0);
+  for (let i = 0; i < 2; i++) await svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' });
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.signalId === fresh.$id && e.kind === 'mastery').map(e => e.delta), [50]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === fresh.$id).map(a => a.action), ['outcome.mastered']);
+  assert.equal(rowsIn(db, 'xp_events').filter(e => e.kind === 'mastery').length, 501);
 });

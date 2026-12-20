@@ -194,7 +194,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       await log('assessment.create', record.assessedBy ?? userId, student.classId, student.$id, 'Ghi nhận đánh giá', `${outcome.title} · ${record.score}% · ${record.session}`, 'assessment_records', record.$id, record.$id);
       const condition = await refreshDerived(student, outcome, instrument, rules, userId);
       if (replay) {
-        const signals = await list(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code)]);
+        const signals = await listAll(L, 'outcome_signals', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code)]);
         await settle(student, userId, signals.map(row => ({ row, f: signalFollowUps(row, outcome.title) })));
       }
       const summary = await syncAchievements(student, userId);
