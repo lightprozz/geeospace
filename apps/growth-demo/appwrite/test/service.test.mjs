@@ -18,6 +18,10 @@ function fakeDb(seed) {
     return true;
   };
   const write = (kind) => async ({ tableId, rowId, data }) => {
+    await new Promise(setImmediate);
+    if (kind === 'create' && (rows(tableId)[rowId] || (data.idempotencyKey && Object.values(rows(tableId)).some(r => r.idempotencyKey === data.idempotencyKey)))) {
+      throw Object.assign(new Error('Row with the requested ID or idempotencyKey already exists.'), { code: 409 });
+    }
     calls.push({ kind, tableId, rowId, data });
     if (tableId === 'audit_log') for (const k of ['actorId', 'action', 'title', 'classId']) if (!data[k]) throw Object.assign(new Error(`Missing required attribute "${k}"`), { code: 400 });
     const row = { ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId };
@@ -26,7 +30,7 @@ function fakeDb(seed) {
   };
   return {
     calls, tables,
-    listRows: async ({ tableId, queries }) => ({ rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))) }),
+    listRows: async ({ tableId, queries }) => (await new Promise(setImmediate), { rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))) }),
     getRow: async ({ tableId, rowId }) => rows(tableId)[rowId] ?? Promise.reject(Object.assign(new Error('not found'), { code: 404 })),
     createRow: write('create'), updateRow: write('update'), upsertRow: write('upsert'),
   };
@@ -104,4 +108,24 @@ test('mastery emits outcome_mastered, unlocks rule badges with UI XP, and a corr
   const signals = db.calls.filter(c => c.tableId === 'outcome_signals' && c.kind === 'create');
   assert.equal(signals.length, 2);
   assert.notEqual(signals[1].rowId, signals[0].rowId);
+});
+
+test('concurrent first masteries of two outcomes award each rule badge tier once', async () => {
+  const s = seed();
+  s.outcomes['M0-U3-R'] = { $id: 'M0-U3-R', code: 'M0-U3-R', kind: 'assessable', title: 'Phonics', skill: 'Đọc', status: 'active' };
+  s.assessment_instruments['phonics-v1'] = { ...s.assessment_instruments['li-v1'], $id: 'phonics-v1', code: 'phonics', outcomeCodes: ['M0-U3-R'] };
+  s.assessment_records['as-0r'] = { ...s.assessment_records['as-0'], $id: 'as-0r', outcomeCode: 'M0-U3-R' };
+  const db = fakeDb(s);
+  const svc = createService(null, { db, teams });
+  const pass = { studentId: 'stu-01', session: '2026-12-10', formId: 'B', responses: ['ears', 'eyes'], evidence: 'Quan sát trên lớp' };
+  const results = await Promise.all([
+    svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }),
+    svc.createAssessment('teacher', { ...pass, id: 'as-r', outcomeId: 'M0-U3-R' }),
+  ]);
+  assert.deepEqual(results.map(r => r.condition.state), ['achieved', 'achieved']);
+  const active = rowsIn(db, 'awards').filter(a => a.source === 'rule' && !a.revokedAt).map(a => `${a.badgeCode}:${a.tier}`).sort();
+  assert.deepEqual(active, ['first-step:1', 'sharp-ears:1']);
+  const badgeXp = rowsIn(db, 'xp_events').filter(e => e.kind === 'badge').map(e => e.delta).sort();
+  assert.deepEqual(badgeXp, [30, 40]);
+  assert.equal(audit(db).filter(a => a === 'badge.unlock').length, 2);
 });
