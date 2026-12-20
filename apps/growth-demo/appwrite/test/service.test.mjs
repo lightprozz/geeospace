@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
+import { rowId } from '../core/rules.mjs';
 
 // Minimal in-memory TablesDB double; enforces required audit columns and rejects equal() on array columns like Appwrite does.
-function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} } = {}) {
+function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {}, failAt = 0, lostReply = false } = {}) {
   const tables = structuredClone(seed);
   const calls = [];
   const rows = t => (tables[t] ??= {});
@@ -18,24 +19,36 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} 
     if (method === 'isNotNull') return row[attribute] != null;
     return true;
   };
+  let writes = 0;
+  const stamp = () => new Date(Date.UTC(2026, 0, 1) + writes * 1000).toISOString();
   const write = (kind) => async ({ tableId, rowId, data }) => {
     await new Promise(setImmediate);
+    const injected = ++writes === failAt && Object.assign(new Error(`Injected failure on write ${writes} (${kind} ${tableId})`), { code: 500 });
+    if (injected && !lostReply) throw injected;
     if (kind === 'create' && (rows(tableId)[rowId] || (data.idempotencyKey && Object.values(rows(tableId)).some(r => r.idempotencyKey === data.idempotencyKey)))) {
       throw Object.assign(new Error('Row with the requested ID or idempotencyKey already exists.'), { code: 409 });
     }
     calls.push({ kind, tableId, rowId, data });
     if (tableId === 'audit_log') for (const k of ['actorId', 'action', 'title', 'classId']) if (!data[k]) throw Object.assign(new Error(`Missing required attribute "${k}"`), { code: 400 });
-    const row = { ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId };
+    const row = { $createdAt: stamp(), ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId, $updatedAt: stamp() };
     rows(tableId)[rowId] = row;
+    if (injected) throw injected;
     return row;
   };
   return {
-    calls, tables,
+    calls, tables, writes: () => writes, failNext: n => { failAt = writes + n; },
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
       await beforeList(tableId, queries);
       const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
-      const found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit).map(r => ({ ...r }));
+      const parsed = queries.map(q => JSON.parse(q));
+      let found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q)));
+      for (const o of parsed.filter(q => q.method === 'orderAsc' || q.method === 'orderDesc')) {
+        found.sort((a, b) => String(a[o.attribute] ?? '').localeCompare(String(b[o.attribute] ?? '')) * (o.method === 'orderDesc' ? -1 : 1));
+      }
+      const after = parsed.find(q => q.method === 'cursorAfter');
+      if (after) found = found.slice(found.findIndex(r => r.$id === after.values[0]) + 1);
+      found = found.slice(0, limit).map(r => ({ ...r }));
       await afterList(tableId, queries);
       return { rows: found };
     },
@@ -232,4 +245,110 @@ test('a sync whose award and signal reads straddle a concurrent mastery keeps th
   // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea.
   assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
   assert.equal(granted.summary.totalXp, 160);
+});
+
+// twoOutcomeSeed whose manual award aw-1 also has its grant XP event and audit row, as every award written by the service does.
+const settledSeed = () => {
+  const s = twoOutcomeSeed();
+  s.xp_events = { 'xp-aw-1': { $id: 'xp-aw-1', studentId: 'stu-01', delta: 20, kind: 'badge', awardId: 'aw-1', idempotencyKey: 'award:aw-1' } };
+  s.audit_log = { 'aw-1': { $id: 'aw-1', action: 'badge.grant', refId: 'aw-1', detail: '+20 XP · Giúp bạn' } };
+  s.awards['aw-1'].reason = 'Giúp bạn';
+  return s;
+};
+
+test('a request that fails after any one of its writes is finished by its replay, with no duplicate XP or audit rows', async () => {
+  // Replay: the four write requests below, run once uninterrupted, then once per write index k with write k failing once
+  // (after the assessment insert, between a signal/award change and its XP or audit row, before the summary, ...);
+  // the failed request is replayed with the same id and the run continues. Every run must end in the uninterrupted ledger.
+  // Each k runs twice: the write fails, or the write lands and its reply is lost.
+  const fail = { ...pass, responses: ['ears', 'ears'] };
+  const steps = [
+    svc => svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }),
+    svc => svc.createAssessment('teacher', { ...pass, id: 'as-r', outcomeId: 'M0-U3-R' }),
+    svc => svc.createAssessment('teacher', { ...fail, id: 'as-l2', outcomeId: 'M0-U2-L', supersedes: 'as-l' }),
+    svc => svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }),
+    svc => svc.revokeBadge('teacher', { id: 'aw-2', reason: 'Trao nhầm học sinh' }),
+  ];
+  const ledger = db => JSON.stringify({
+    records: rowsIn(db, 'assessment_records').map(r => [r.$id, r.status]).sort(),
+    conditions: rowsIn(db, 'condition_states').map(r => [r.$id, r.state]).sort(),
+    signals: rowsIn(db, 'outcome_signals').map(r => [r.$id, !!r.revokedAt]).sort(),
+    awards: rowsIn(db, 'awards').map(r => [r.$id, !!r.revokedAt]).sort(),
+    xp: rowsIn(db, 'xp_events').map(r => [r.idempotencyKey, r.delta]).sort(),
+    audit: rowsIn(db, 'audit_log').map(r => [r.action, r.refId, r.detail]).sort(),
+    summary: (({ updatedAt, $createdAt, $updatedAt, ...rest }) => rest)(db.tables.student_summaries["stu-01"]),
+  });
+  const run = async (failAt, lostReply = false) => {
+    const db = fakeDb(settledSeed(), { failAt, lostReply });
+    const svc = createService(null, { db, teams });
+    let failed = 0;
+    for (const step of steps) await step(svc).catch(async e => { assert.equal(e.code, 500, e.message); failed++; await step(svc); });
+    return { db, failed };
+  };
+  const base = await run(0);
+  assert.equal(JSON.parse(ledger(base.db)).summary.totalXp, 100, '50 phonics mastery + 30 first-step + 20 kind-friend');
+  for (let k = 1; k <= base.db.writes(); k++) for (const lostReply of [false, true]) {
+    const { db, failed } = await run(k, lostReply);
+    assert.equal(failed, 1, `write ${k} was reached`);
+    assert.equal(ledger(db), ledger(base.db), `${lostReply ? 'lost reply' : 'failure'} at write ${k}`);
+  }
+});
+
+test('a revoke whose XP and audit failed is finished by its replay even after more than 100 newer revoked awards', async () => {
+  // Replay: grant aw-old, revoke it with the XP write failing (award already revoked), then 101 newer granted-and-revoked
+  // awards (with their XP/audit), then replay revokeBadge(aw-old).
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  await svc.grantBadge('teacher', { id: 'aw-old', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+  db.failNext(2);
+  await assert.rejects(svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' }), e => e.code === 500);
+  for (let i = 0; i < 101; i++) {
+    await svc.grantBadge('teacher', { id: `aw-n${i}`, studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+    await svc.revokeBadge('teacher', { id: `aw-n${i}`, reason: 'Trao nhầm học sinh' });
+  }
+  const before = rowsIn(db, 'xp_events').length;
+  const again = await svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' });
+  assert.equal(again.replay, true);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-old').map(e => e.delta).sort(), [-20, 20]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-old').map(a => a.action).sort(), ['badge.grant', 'badge.revoke']);
+  assert.equal(rowsIn(db, 'xp_events').length, before + 1);
+  await svc.revokeBadge('teacher', { id: 'aw-old', reason: 'Trao nhầm học sinh' });
+  assert.equal(rowsIn(db, 'xp_events').length, before + 1, 'a second replay writes nothing');
+});
+
+test('a grant whose XP failed is finished when the same badge is granted again under another request id', async () => {
+  // Replay: grantBadge(aw-x) inserts the award and fails on its XP write; grantBadge(aw-y) for the same badge follows, twice.
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  db.failNext(2);
+  await assert.rejects(svc.grantBadge('teacher', { id: 'aw-x', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }), e => e.code === 500);
+  for (let i = 0; i < 2; i++) {
+    const out = await svc.grantBadge('teacher', { id: 'aw-y', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+    assert.deepEqual([out.replay, out.award.$id, out.summary.totalXp], [true, 'aw-x', 40]);
+  }
+  assert.equal(db.tables.awards['aw-y'], undefined);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-x').map(e => e.delta), [20]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-x').map(a => a.action), ['badge.grant']);
+});
+
+test('a mastery whose XP failed is finished by its replay even behind more than 500 older mastery intervals', async () => {
+  // Replay: 500 older, revoked M0-U2-L intervals (each with its XP and audit), then as-l emits interval 501 and fails on its
+  // mastery XP write, then as-l is replayed.
+  const s = settledSeed();
+  for (let i = 0; i < 500; i++) {
+    const id = `old-${i}`;
+    s.outcome_signals = { ...s.outcome_signals, [id]: { $id: id, studentId: 'stu-01', type: 'outcome_mastered', outcomeCode: 'M0-U2-L', evidenceIds: ['as-0'], emittedAt: '2026-11-01T00:00:00.000Z', revokedAt: '2026-11-02T00:00:00.000Z' } };
+    s.xp_events = { ...s.xp_events, [`m-${id}`]: { $id: `m-${id}`, studentId: 'stu-01', delta: 50, kind: 'mastery', signalId: id, idempotencyKey: `mastery:${id}` }, [`r-${id}`]: { $id: `r-${id}`, studentId: 'stu-01', delta: -50, kind: 'mastery_revoke', signalId: id, idempotencyKey: `mastery-revoke:${id}` } };
+    s.audit_log = { ...s.audit_log, [rowId(`log-mastered-${id}`)]: { $id: rowId(`log-mastered-${id}`), action: 'outcome.mastered', refId: id }, [rowId(`log-revoked-${id}`)]: { $id: rowId(`log-revoked-${id}`), action: 'outcome.revoked', refId: id } };
+  }
+  const db = fakeDb(s);
+  const svc = createService(null, { db, teams });
+  db.failNext(5); // record, assessment audit, condition state, signal, then its mastery XP
+  await assert.rejects(svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }), e => e.code === 500);
+  const fresh = rowsIn(db, 'outcome_signals').find(x => !x.revokedAt);
+  assert.equal(rowsIn(db, 'xp_events').filter(e => e.signalId === fresh.$id && e.kind === 'mastery').length, 0);
+  for (let i = 0; i < 2; i++) await svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' });
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.signalId === fresh.$id && e.kind === 'mastery').map(e => e.delta), [50]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === fresh.$id).map(a => a.action), ['outcome.mastered']);
+  assert.equal(rowsIn(db, 'xp_events').filter(e => e.kind === 'mastery').length, 501);
 });

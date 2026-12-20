@@ -16,6 +16,8 @@ Clients never write ledgers. `growth-api` (`core/service.mjs`) checks team membe
 
 Badges, XP and levels follow the UI (`lib/badges.ts`), seeded from it via `seed/ui-catalog.mjs`: 12 badges (`rule` = `mastered_count` / `skill` / `distinct_skills` / `manual`, parameters in `ruleParams`), 10 levels and 5 ranks (Hạt mầm → Đại thụ). Each uninterrupted mastery interval is one `outcome_mastered` signal (+50 XP `mastery` event; revoked with −50 when a correction breaks it). After every write the server unlocks or relocks rule badges as `awards` with `source=rule` (±XP events, `badge.unlock` / `badge.relock` audit) and recomputes `student_summaries`: XP = 50 × live mastered outcomes + XP of unlocked badge tiers. Teachers grant and revoke only `manual` badges (`badge_automatic` otherwise).
 
+Writes are not atomic (no TablesDB transactions in this demo). Each step is idempotent and every signal/award change has one XP event and one audit row keyed by that change, so a request that fails partway is finished by replaying it with the same id (the web app reuses the id of an unconfirmed request); a failed request that is never replayed stays incomplete. Concurrent writes for one student re-verify their snapshot and answer `achievements_busy` (409, retryable) if it keeps changing.
+
 ## Run
 
 ```sh
