@@ -41,7 +41,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  useEffect(() => { if (!ready) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready]);
 
  const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id, outcomes) : [], [signals, store, student, outcomes]);
- useEffect(() => { if (!ready) return; const next = reconcileAll(store, signals, students.map(s => s.id)); if (next !== store) { const frame = requestAnimationFrame(() => setStore(next)); return () => cancelAnimationFrame(frame); } }, [ready, store, signals, students]);
+ useEffect(() => { if (!ready) return; let next = reconcileAll(store, signals, students.map(s => s.id)); for (const st of students) if (!(next.seen[st.id] ?? []).some(k => k.startsWith('rank:'))) next = { ...next, seen: { ...next.seen, [st.id]: [...(next.seen[st.id] ?? []), `rank:${levelFor(totalXp(signals, next, st.id)).level}`] } }; if (next !== store) { const frame = requestAnimationFrame(() => setStore(next)); return () => cancelAnimationFrame(frame); } }, [ready, store, signals, students]);
  useEffect(() => { if (ready && student && !celebrate.length) { const fresh = newlyUnlocked(statuses, store, student.id); if (fresh.length) { const frame=requestAnimationFrame(()=>setCelebrate(fresh));return()=>cancelAnimationFrame(frame); } } }, [ready, statuses, store, student, celebrate.length]);
  if (!student) return null;
 
