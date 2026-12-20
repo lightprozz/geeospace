@@ -43,7 +43,7 @@ NEXT_PUBLIC_APPWRITE_PROJECT_ID=geeo-growth
 NEXT_PUBLIC_GROWTH_GATEWAY_URL=https://<gateway-host>
 ```
 
-Thiết lập ở thời điểm build; không đặt API key vào biến `NEXT_PUBLIC_*`. Sau cấu hình, vào Thiết lập → đăng nhập tài khoản giáo viên. Chỉ chuyển nguồn sau ping, xác minh tài khoản và tải thành công bản ghi. Đánh giá gửi qua gateway/Function để kiểm tra quyền, điều kiện và ghi audit; không tự chuyển sang ghi cục bộ nếu máy chủ lỗi. Huy hiệu trao tay trong giao diện vẫn lưu cục bộ và được ghi rõ, kể cả khi nguồn đánh giá là Appwrite.
+Thiết lập ở thời điểm build; không đặt API key vào biến `NEXT_PUBLIC_*`. Sau cấu hình, vào Thiết lập → đăng nhập tài khoản giáo viên. Chỉ chuyển nguồn sau ping, xác minh tài khoản và tải thành công bản ghi. Đánh giá, trao và thu hồi huy hiệu tay gửi qua gateway/Function để kiểm tra quyền, điều kiện và ghi audit; không tự chuyển sang ghi cục bộ nếu máy chủ lỗi. XP chỉ đổi sau xác nhận máy chủ; huy hiệu và lịch sử thu hồi được tải lại từ Appwrite. Chế độ mẫu cục bộ giữ bộ sưu tập riêng, không nhận các ghi nhận máy chủ sau đăng xuất.
 
 ## Ranh giới
 
