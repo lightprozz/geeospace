@@ -214,6 +214,9 @@ export function createService(client, { db = new TablesDB(client), teams = new T
         return { award, summary, replay: true };
       };
       const existing = await getRow(A, 'awards', id);
+      if (existing && (existing.studentId !== student.$id || existing.badgeCode !== badgeId)) {
+        throw new RuleError('id_conflict', 'Mã yêu cầu đã thuộc một lượt trao khác.', 409);
+      }
       if (existing) return held(existing);
       const badge = await one(db, [A, 'badges'], [Query.equal('code', badgeId), Query.equal('status', 'published')]);
       if (!badge) throw new RuleError('badge_not_eligible', 'Chưa đủ điều kiện nhận huy hiệu này.');
