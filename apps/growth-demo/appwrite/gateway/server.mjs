@@ -14,7 +14,8 @@ const send = (res, status, body, origin) => {
 };
 
 createServer(async (req, res) => {
-  const origin = origins.includes(req.headers.origin) ? req.headers.origin : null;
+  const o = req.headers.origin ?? '';
+  const origin = origins.some(a => a === o || (a.startsWith('*.') && o.startsWith('https://') && o.endsWith(a.slice(1)))) ? o : null;
   if (req.method === 'OPTIONS') return send(res, 204, {}, origin);
   if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true }, origin);
   if (req.method !== 'POST' || req.url !== '/v1/growth') return send(res, 404, { ok: false }, origin);
