@@ -58,3 +58,8 @@ test('assessment finds its instrument via contains on the outcomeCodes array and
   assert.equal(out.record.correctCount, 1);
   assert.deepEqual(audit(db), ['assessment.create']);
 });
+
+test('empty payload is a rule error, not a server error', async () => {
+  const svc = createService(null, { db: fakeDb(seed()), teams });
+  await assert.rejects(svc.createAssessment('teacher', {}), e => e.code === 'id_invalid' && e.status === 400);
+});
