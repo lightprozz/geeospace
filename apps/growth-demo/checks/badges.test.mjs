@@ -110,3 +110,21 @@ test('mastery gained and corrected while unobserved still logs both sides; dropp
  const s3 = reconcile(s2, [], 'y', '2026-12-21T00:00:00Z');
  assert.ok(s3.log.some(e => e.kind === 'signal_revoked' && e.title.includes('o8')));
 });
+
+test('manual award history and rank changes are logged', async () => {
+ const { reconcile, grantManual, revokeManual } = await import('../lib/badges.ts');
+ let st = reconcile(EMPTY_STORE, [], 'm', '2026-12-20T00:00:00Z');
+ st = grantManual(st, { id: 'a1', studentId: 'm', badgeId: 'kind-friend', reason: 'Giúp bạn nhặt đồ', now: '2026-12-20T01:00:00Z', grantedBy: 'Cô Lan' });
+ st = revokeManual(st, 'a1', 'Trao nhầm học sinh', '2026-12-20T02:00:00Z');
+ st = grantManual(st, { id: 'a2', studentId: 'm', badgeId: 'kind-friend', reason: 'Chia sẻ bút màu', now: '2026-12-20T03:00:00Z' });
+ st = reconcile(st, [], 'm', '2026-12-20T03:00:00Z');
+ assert.equal(st.log.filter(e => e.kind === 'unlocked').length, 2);
+ assert.equal(st.log.filter(e => e.kind === 'relocked').length, 1);
+ assert.ok(st.log.some(e => e.detail.includes('Cô Lan')));
+ assert.equal(reconcile(st, [], 'm'), st);
+ const s1 = reconcile(EMPTY_STORE, [], 'r', '2026-12-20T00:00:00Z');
+ const s2 = reconcile(s1, [{ ...sig('o1', 'listening'), studentId: 'r', id: 'q1' }], 'r', '2026-12-20T05:00:00Z');
+ assert.ok(s2.log.some(e => e.kind === 'rank_up'));
+ const s3 = reconcile(s2, [], 'r', '2026-12-21T00:00:00Z');
+ assert.ok(s3.log.some(e => e.kind === 'rank_down'));
+});
