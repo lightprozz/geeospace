@@ -128,3 +128,24 @@ test('manual award history and rank changes are logged', async () => {
  const s3 = reconcile(s2, [], 'r', '2026-12-21T00:00:00Z');
  assert.ok(s3.log.some(e => e.kind === 'rank_down'));
 });
+
+test('reconcile replays history in time order: disjoint mastery intervals never stack', async () => {
+ const { reconcile } = await import('../lib/badges.ts');
+ const a = { ...sig('oA', 'listening'), id: 'sig-a', studentId: 'd', emittedAt: '2027-01-01T00:00:00Z', revokedAt: '2027-01-02T00:00:00Z' };
+ const b = { ...sig('oB', 'listening'), id: 'sig-b', studentId: 'd', emittedAt: '2027-01-03T00:00:00Z' };
+ const store = reconcile(EMPTY_STORE, [a, b], 'd', '2027-01-04T00:00:00Z');
+ assert.ok(!store.log.some(e => e.ref.startsWith('collector:')), 'collector never reached 2 at once');
+ assert.ok(!store.log.some(e => e.ref.startsWith('explorer:')));
+ const ears = store.log.filter(e => e.ref === 'sharp-ears:1').map(e => `${e.kind}@${e.at.slice(0, 10)}`);
+ assert.deepEqual(ears, ['unlocked@2027-01-01', 'relocked@2027-01-02', 'unlocked@2027-01-03']);
+ assert.equal(store.log.reduce((t, e) => t + e.xpDelta, 0), totalXp([a, b], store, 'd'));
+ assert.equal(reconcile(store, [a, b], 'd'), store);
+});
+
+test('overlapping mastery intervals still unlock the shared badge', async () => {
+ const { reconcile } = await import('../lib/badges.ts');
+ const a = { ...sig('oA', 'listening'), id: 'sig-a2', studentId: 'e', emittedAt: '2027-01-01T00:00:00Z', revokedAt: '2027-01-05T00:00:00Z' };
+ const b = { ...sig('oB', 'speaking'), id: 'sig-b2', studentId: 'e', emittedAt: '2027-01-03T00:00:00Z' };
+ const store = reconcile(EMPTY_STORE, [a, b], 'e', '2027-01-06T00:00:00Z');
+ assert.deepEqual(store.log.filter(e => e.ref === 'collector:1').map(e => `${e.kind}@${e.at.slice(0, 10)}`), ['unlocked@2027-01-03', 'relocked@2027-01-05']);
+});
