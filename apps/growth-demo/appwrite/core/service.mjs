@@ -76,7 +76,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const student = await getRow(A, 'students', input.studentId);
       if (student) await authorize(userId, student.classId);
       const outcome = await one(db, [L, 'outcomes'], [Query.equal('code', String(input.outcomeId ?? ''))]);
-      const instrument = outcome && (await one(db, [L, 'assessment_instruments'], [Query.equal('outcomeCodes', outcome.code), Query.equal('status', 'active'), Query.orderDesc('version')]));
+      const instrument = outcome && (await one(db, [L, 'assessment_instruments'], [Query.contains('outcomeCodes', [outcome.code]), Query.equal('status', 'active'), Query.orderDesc('version')]));
       const [criteria, rules] = instrument ? await Promise.all([list(L, 'instrument_criteria', [Query.equal('instrumentCode', instrument.code)]), list(L, 'condition_rules', [Query.equal('instrumentCode', instrument.code)])]) : [[], []];
       const existing = student && outcome ? await list(L, 'assessment_records', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code), Query.orderAsc('$createdAt')]) : [];
       const row = validateAssessment(input, { student, outcome, instrument, criteria, rules, existing });
