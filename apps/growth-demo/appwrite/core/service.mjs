@@ -89,33 +89,44 @@ export function createService(client, { db = new TablesDB(client), teams = new T
   }
 
   // One outcome_mastered signal per uninterrupted mastery interval (as lib/signals.ts): revoked when mastery breaks, a new one when it returns.
+  // Like syncAchievements, every pass re-reads its inputs after writing: a concurrent correction or assessment that landed between
+  // this pass's record read and its signal write forces another pass, and concurrent intervals collapse to the oldest.
   async function refreshDerived(student, outcome, instrument, rules, actorId) {
-    const mine = await list(L, 'assessment_records', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code), Query.orderAsc('$createdAt')]);
-    const cs = conditionState(student, mine, rules);
-    const perms = readFor(student.classId);
-    await db.upsertRow({
-      databaseId: L, tableId: 'condition_states', rowId: rowId(`${student.$id}__${outcome.code}`),
-      data: { studentId: student.$id, outcomeCode: outcome.code, instrumentCode: instrument.code, state: cs.state, passingSessions: cs.passingSessions, latestScore: cs.latestScore, conditionsJson: JSON.stringify(cs), evaluatedAt: now() },
-      permissions: perms,
-    });
     const byOutcome = [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code), Query.equal('type', 'outcome_mastered')];
-    const live = await one(db, [L, 'outcome_signals'], [...byOutcome, Query.isNull('revokedAt')]);
-    if (cs.state === 'achieved') {
-      const evidenceIds = effective(mine).filter(r => isPassing(r, rules)).map(r => r.$id).slice(-20);
-      if (live) await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: live.$id, data: { evidenceIds } });
-      else {
-        const signalId = (await one(db, [L, 'outcome_signals'], byOutcome)) ? ID.unique() : rowId(`signal-${student.$id}-${outcome.code}`);
-        const signal = await db.createRow({ databaseId: L, tableId: 'outcome_signals', rowId: signalId, permissions: perms, data: {
-          studentId: student.$id, type: 'outcome_mastered', outcomeCode: outcome.code, skill: badgeSkill(outcome.skill, instrument.code), instrumentCode: instrument.code,
-          instrumentVersion: instrument.version, conditionPolicyVersion: 1, evidenceIds, emittedAt: now(), idempotencyKey: `mastered:${signalId}`,
-        } });
-        await apply(student, actorId, signalFollowUps(signal, outcome.title).on);
+    const records = () => list(L, 'assessment_records', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code), Query.orderAsc('$createdAt')]);
+    const liveOf = async () => (await list(L, 'outcome_signals', [...byOutcome, Query.isNull('revokedAt')])).sort((x, y) => x.$createdAt.localeCompare(y.$createdAt) || x.$id.localeCompare(y.$id));
+    const key = (mine, live) => inputsKey([...mine.map(r => `${r.$id}:${r.status}`), ...live.map(s => s.$id)]);
+    const perms = readFor(student.classId);
+    for (let pass = 1; ; pass++) {
+      const mine = await records();
+      const live = await liveOf();
+      const cs = conditionState(student, mine, rules);
+      await db.upsertRow({
+        databaseId: L, tableId: 'condition_states', rowId: rowId(`${student.$id}__${outcome.code}`),
+        data: { studentId: student.$id, outcomeCode: outcome.code, instrumentCode: instrument.code, state: cs.state, passingSessions: cs.passingSessions, latestScore: cs.latestScore, conditionsJson: JSON.stringify(cs), evaluatedAt: now() },
+        permissions: perms,
+      });
+      let keep = null;
+      if (cs.state === 'achieved') {
+        const evidenceIds = effective(mine).filter(r => isPassing(r, rules)).map(r => r.$id).slice(-20);
+        if (live[0]) keep = await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: live[0].$id, data: { evidenceIds } });
+        else {
+          const signalId = (await one(db, [L, 'outcome_signals'], byOutcome)) ? ID.unique() : rowId(`signal-${student.$id}-${outcome.code}`);
+          keep = await db.createRow({ databaseId: L, tableId: 'outcome_signals', rowId: signalId, permissions: perms, data: {
+            studentId: student.$id, type: 'outcome_mastered', outcomeCode: outcome.code, skill: badgeSkill(outcome.skill, instrument.code), instrumentCode: instrument.code,
+            instrumentVersion: instrument.version, conditionPolicyVersion: 1, evidenceIds, emittedAt: now(), idempotencyKey: `mastered:${signalId}`,
+          } });
+          await apply(student, actorId, signalFollowUps(keep, outcome.title).on);
+        }
       }
-    } else if (live) {
-      await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: live.$id, data: { revokedAt: now() } });
-      await apply(student, actorId, signalFollowUps(live, outcome.title).off);
+      for (const s of live.filter(s => s.$id !== keep?.$id)) {
+        await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: s.$id, data: { revokedAt: now() } });
+        await apply(student, actorId, signalFollowUps(s, outcome.title).off);
+      }
+      const again = await records();
+      if (key(again, await liveOf()) === key(mine, keep ? [keep] : [])) return cs;
+      if (pass === MAX_SYNC_PASSES) throw new RuleError('achievements_busy', 'Thành tích của học sinh đang được cập nhật đồng thời, vui lòng gửi lại.', 409);
     }
-    return cs;
   }
 
   // Rule badges are awarded and relocked by the server from live signals; manual awards only change through grant/revoke.

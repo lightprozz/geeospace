@@ -388,3 +388,39 @@ test('repaired award XP and audit rows keep the teacher who granted or revoked t
   assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-x').map(e => [e.delta, e.createdBy]), [[20, 'teacher-a'], [-20, 'teacher-b']]);
   assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-x').map(a => [a.action, a.actorId]), [['badge.grant', 'teacher-a'], ['badge.revoke', 'teacher-b']]);
 });
+
+test('an assessment replay that read its records before a concurrent correction does not re-emit the mastery that correction revoked', async () => {
+  // Replay: as-1 masters M0-U2-L. Its replay reads the passing records; as-2 then supersedes as-1 with a failing score and revokes
+  // the signal; the replay next reads no live signal.
+  let armed = false, svc;
+  const db = fakeDb(seed(), { beforeList: async (tableId, queries) => {
+    if (!armed || tableId !== 'outcome_signals' || !queries.some(q => JSON.parse(q).method === 'isNull')) return;
+    armed = false;
+    await svc.createAssessment('teacher', { ...pass, id: 'as-2', outcomeId: 'M0-U2-L', supersedes: 'as-1', responses: ['ears', 'ears'] });
+  } });
+  svc = createService(null, { db, teams });
+  await svc.createAssessment('teacher', { ...pass, id: 'as-1', outcomeId: 'M0-U2-L' });
+  armed = true;
+  const out = await svc.createAssessment('teacher', { ...pass, id: 'as-1', outcomeId: 'M0-U2-L' });
+  assert.equal(rowsIn(db, 'assessment_records').find(r => r.$id === 'as-1').status, 'superseded');
+  assert.deepEqual(rowsIn(db, 'outcome_signals').filter(s => !s.revokedAt).map(s => s.$id), []);
+  assert.equal(rowsIn(db, 'condition_states')[0].state, 'assessed');
+  assert.equal(out.condition.state, 'assessed');
+  assert.equal(out.summary.masteredCount, 0);
+});
+
+test('two concurrent passing assessments that reopen a revoked mastery leave one live interval, with balanced XP', async () => {
+  // Replay: as-1 masters, as-2 supersedes it with a failing score, then as-3 and as-4 (both passing) run concurrently.
+  const db = fakeDb(seed());
+  const svc = createService(null, { db, teams });
+  await svc.createAssessment('teacher', { ...pass, id: 'as-1', outcomeId: 'M0-U2-L' });
+  await svc.createAssessment('teacher', { ...pass, id: 'as-2', outcomeId: 'M0-U2-L', supersedes: 'as-1', responses: ['ears', 'ears'] });
+  const outs = await Promise.all([
+    svc.createAssessment('teacher', { ...pass, id: 'as-3', outcomeId: 'M0-U2-L', session: '2026-12-12' }),
+    svc.createAssessment('teacher', { ...pass, id: 'as-4', outcomeId: 'M0-U2-L', session: '2026-12-13' }),
+  ]);
+  assert.equal(rowsIn(db, 'outcome_signals').filter(s => !s.revokedAt).length, 1);
+  const net = id => rowsIn(db, 'xp_events').filter(e => e.signalId === id && e.kind.startsWith('mastery')).reduce((t, e) => t + e.delta, 0);
+  for (const s of rowsIn(db, 'outcome_signals')) assert.equal(net(s.$id), s.revokedAt ? 0 : 50);
+  assert.deepEqual(outs.map(o => o.summary.masteredCount), [1, 1]);
+});
