@@ -1,0 +1,6502 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": "M0",
+      "name": "M0",
+      "order": 0
+    },
+    {
+      "id": "M1",
+      "name": "M1",
+      "order": 1
+    },
+    {
+      "id": "M2",
+      "name": "M2",
+      "order": 2
+    },
+    {
+      "id": "M3",
+      "name": "M3",
+      "order": 3
+    }
+  ],
+  "topics": [
+    {
+      "id": "adjective",
+      "group": null,
+      "name": "Adjective",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "body-part",
+      "group": "Body part",
+      "name": "Body Part",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "clothes",
+      "group": null,
+      "name": "Clothes",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "food-and-drinks",
+      "group": null,
+      "name": "Food and Drinks",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "gender",
+      "group": null,
+      "name": "Gender",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "greetings",
+      "group": null,
+      "name": "Greetings",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "manner-greeting",
+      "group": "Manner",
+      "name": "Greeting",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "math",
+      "group": null,
+      "name": "Math",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "math-color",
+      "group": "Math",
+      "name": "Color",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "math-number",
+      "group": "Math",
+      "name": "Number",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "math-shape",
+      "group": "Math",
+      "name": "Shape",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "people",
+      "group": null,
+      "name": "People",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "people-family",
+      "group": "People",
+      "name": "Family",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "school-objects",
+      "group": null,
+      "name": "School objects",
+      "levelIds": [
+        "M0"
+      ]
+    },
+    {
+      "id": "toys",
+      "group": null,
+      "name": "Toys",
+      "levelIds": [
+        "M0"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "listening",
+      "nameVi": "Nghe",
+      "nameEn": "Listening"
+    },
+    {
+      "id": "speaking",
+      "nameVi": "Nói",
+      "nameEn": "Speaking"
+    },
+    {
+      "id": "reading",
+      "nameVi": "Đọc",
+      "nameEn": "Reading"
+    },
+    {
+      "id": "writing",
+      "nameVi": "Viết",
+      "nameEn": "Writing"
+    },
+    {
+      "id": "vocabulary",
+      "nameVi": "Từ vựng",
+      "nameEn": "Vocabulary"
+    },
+    {
+      "id": "structure",
+      "nameVi": "Cấu trúc / ngữ pháp",
+      "nameEn": "Structure / Grammar"
+    },
+    {
+      "id": "pronunciation",
+      "nameVi": "Phát âm",
+      "nameEn": "Pronunciation"
+    },
+    {
+      "id": "phonics",
+      "nameVi": "Âm và chữ",
+      "nameEn": "Phonics"
+    },
+    {
+      "id": "math",
+      "nameVi": "Toán",
+      "nameEn": "Math"
+    },
+    {
+      "id": "science",
+      "nameVi": "Khoa học",
+      "nameEn": "Science"
+    },
+    {
+      "id": "early-literacy",
+      "nameVi": "Tiền đọc viết",
+      "nameEn": "Early literacy"
+    }
+  ],
+  "activityTypes": [
+    {
+      "id": "c1",
+      "nameVi": "counting 1",
+      "nameEn": "Counting (C1)",
+      "stage": "practice",
+      "difficulty": 1,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "math"
+      ],
+      "inputMode": null,
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 25
+      },
+      "description": "đếm hình ảnh và chọn số đúng"
+    },
+    {
+      "id": "c2",
+      "nameVi": "counting 2",
+      "nameEn": "Counting (C2)",
+      "stage": "practice",
+      "difficulty": 2,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "math"
+      ],
+      "inputMode": null,
+      "sourceDifficulty": 2,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 26
+      },
+      "description": "nhìn số và lựa hình ảnh đúng"
+    },
+    {
+      "id": "counting",
+      "nameVi": "Đếm (chưa phân bước)",
+      "nameEn": "Counting (unclassified)",
+      "stage": "practice",
+      "difficulty": null,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "math"
+      ],
+      "inputMode": null
+    },
+    {
+      "id": "d1",
+      "nameVi": "drawing 1",
+      "nameEn": "Drawing (D1)",
+      "stage": "practice",
+      "difficulty": 1,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "reading"
+      ],
+      "inputMode": null,
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 33
+      },
+      "description": "vẽ hình theo đường line cho sẵn"
+    },
+    {
+      "id": "d2",
+      "nameVi": "drawing 2",
+      "nameEn": "Drawing (D2)",
+      "stage": "practice",
+      "difficulty": 2,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [],
+      "inputMode": null,
+      "sourceDifficulty": 2,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 34
+      },
+      "description": "nối và vẽ hình từ các dấu chấm cho sẵn"
+    },
+    {
+      "id": "d3",
+      "nameVi": "drawing 3",
+      "nameEn": "Drawing (D3)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [],
+      "inputMode": null,
+      "sourceDifficulty": 3,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 35
+      },
+      "description": "vẽ hình ko có đường line cho sẵn"
+    },
+    {
+      "id": "new",
+      "nameVi": "Bài mới",
+      "nameEn": "New lesson",
+      "stage": "learn",
+      "difficulty": null,
+      "weight": 0.1,
+      "weightSlot": "new",
+      "skillIds": [],
+      "inputMode": null
+    },
+    {
+      "id": "new-1",
+      "nameVi": "new lesson 1",
+      "nameEn": "New lesson (NEW 1)",
+      "stage": "learn",
+      "difficulty": 1,
+      "weight": 0.1,
+      "weightSlot": "new",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "hình ảnh + audio từ hay câu",
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 2
+      },
+      "description": "flashcard + audio tự chạy của từng từ - hs chọn continue"
+    },
+    {
+      "id": "new-2",
+      "nameVi": "new lesson 2",
+      "nameEn": "New lesson (NEW 2)",
+      "stage": "learn",
+      "difficulty": 1,
+      "weight": 0.1,
+      "weightSlot": "new",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "hình ảnh + audio từ hay câu",
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 3
+      },
+      "description": "có hình ảnh - hs cần tap vào hình ảnh để nghe được audio - app tự chuyển qua hình tiếp theo"
+    },
+    {
+      "id": "new-3",
+      "nameVi": "new lesson 3",
+      "nameEn": "New lesson (NEW 3)",
+      "stage": "learn",
+      "difficulty": 2,
+      "weight": 0.1,
+      "weightSlot": "new",
+      "skillIds": [
+        "reading"
+      ],
+      "inputMode": "hình ảnh + audio câu",
+      "sourceDifficulty": 2,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 4
+      },
+      "description": "mẫu câu - hội thoại"
+    },
+    {
+      "id": "p1",
+      "nameVi": "memory/practice 1",
+      "nameEn": "Practice (P1)",
+      "stage": "practice",
+      "difficulty": 1,
+      "weight": 0.1,
+      "weightSlot": "p1",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "4 hình ảnh giống nhau + audio",
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 6
+      },
+      "description": "nghe và kết nối đúng hình ảnh trong phạm vi từ vựng - chưa cần ghi nhớ"
+    },
+    {
+      "id": "p2",
+      "nameVi": "memory/practice 2",
+      "nameEn": "Practice (P2)",
+      "stage": "practice",
+      "difficulty": 1,
+      "weight": 0.1,
+      "weightSlot": "p2",
+      "skillIds": [],
+      "inputMode": "4 hình úp mặt - 2 cặp giống nhau - audio cho mỗi hình",
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 7
+      },
+      "description": "memory - matching pair"
+    },
+    {
+      "id": "p3",
+      "nameVi": "memory/practice 3",
+      "nameEn": "Practice (P3)",
+      "stage": "practice",
+      "difficulty": 2,
+      "weight": 0.1,
+      "weightSlot": "p3",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + chọn đúng 1 trong 2 hình",
+      "sourceDifficulty": 2,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 8
+      },
+      "description": "nghe và nhớ nội dung bài để chọn được đáp án đúng- trong phạm vi 2 đối tượng"
+    },
+    {
+      "id": "p4",
+      "nameVi": "memory/practice 4",
+      "nameEn": "Practice (P4)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": 0.1,
+      "weightSlot": "p4",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + chọn đúng 1 trong 3 hình",
+      "sourceDifficulty": 3,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 9
+      },
+      "description": "nghe và nhớ nội dung bài để chọn được đáp án đúng- trong phạm vi 3 đối tượng"
+    },
+    {
+      "id": "p5",
+      "nameVi": "memory/practice 5",
+      "nameEn": "Practice (P5)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": 0.1,
+      "weightSlot": "p5",
+      "skillIds": [],
+      "inputMode": "hình ảnh full màn hình + audio nghe của 1 từ",
+      "sourceDifficulty": 4,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 10
+      },
+      "description": "nghe và nhận biết được 1 từ vựng trong 1 hình ảnh có nhiều items, chọn 1 điểm đúng trong hình ; hotspot"
+    },
+    {
+      "id": "practice",
+      "nameVi": "Luyện tập (chưa phân bước)",
+      "nameEn": "Practice (unclassified)",
+      "stage": "practice",
+      "difficulty": null,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [],
+      "inputMode": null
+    },
+    {
+      "id": "review",
+      "nameVi": "Ôn tập tổng hợp",
+      "nameEn": "Review / mixing",
+      "stage": "review",
+      "difficulty": null,
+      "weight": 0.2,
+      "weightSlot": "review",
+      "skillIds": [],
+      "inputMode": null
+    },
+    {
+      "id": "review-1",
+      "nameVi": "Review - Vocab",
+      "nameEn": "Review (REVIEW 1)",
+      "stage": "review",
+      "difficulty": null,
+      "weight": 0.2,
+      "weightSlot": "review",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + chọn đúng 1 trong 2 hình",
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 17
+      },
+      "description": "cùng định dạng với các game đã làm nhưng sẽ thay đổi hình ảnh, trộn nhiều nội dung của cả tuần hoặc cả unit, ví dụ matching, dragging"
+    },
+    {
+      "id": "review-2",
+      "nameVi": "Review - structure",
+      "nameEn": "Review (REVIEW 2)",
+      "stage": "review",
+      "difficulty": null,
+      "weight": 0.2,
+      "weightSlot": "review",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + chọn đúng 1 trong 2 hình",
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 18
+      },
+      "description": "cùng định dạng với các game đã làm nhưng sẽ thay đổi hình ảnh, trộn nhiều nội dung của cả tuần hoặc cả unit, ví dụ matching, dragging"
+    },
+    {
+      "id": "review-skills",
+      "nameVi": "Ôn kỹ năng",
+      "nameEn": "Skills review",
+      "stage": "review",
+      "difficulty": null,
+      "weight": 0.2,
+      "weightSlot": "review",
+      "skillIds": [],
+      "inputMode": null
+    },
+    {
+      "id": "review-speaking",
+      "nameVi": "Ôn phát âm",
+      "nameEn": "Pronunciation review",
+      "stage": "review",
+      "difficulty": null,
+      "weight": 0.2,
+      "weightSlot": "review",
+      "skillIds": [
+        "pronunciation"
+      ],
+      "inputMode": null
+    },
+    {
+      "id": "s1",
+      "nameVi": "pronunciation/speaking 1",
+      "nameEn": "Speaking (S1)",
+      "stage": "practice",
+      "difficulty": 1,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + mic để record âm thanh của học sinh",
+      "sourceDifficulty": 1,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 12
+      },
+      "description": "nghe, nhớ, lặp lại từ, nói đúng nội dung yêu cầu"
+    },
+    {
+      "id": "s2",
+      "nameVi": "pronunciation/speaking 2",
+      "nameEn": "Speaking (S2)",
+      "stage": "practice",
+      "difficulty": 2,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + mic để record âm thanh của học sinh",
+      "sourceDifficulty": 2,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 13
+      },
+      "description": "nghe, nhớ, lặp lại cụm từ, nói đúng nội dung yêu cầu"
+    },
+    {
+      "id": "s3",
+      "nameVi": "pronunciation/speaking 3",
+      "nameEn": "Speaking (S3)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + mic để record âm thanh của học sinh",
+      "sourceDifficulty": 3,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 14
+      },
+      "description": "nghe, nhớ, lặp lại câu, nói đúng nội dung yêu cầu"
+    },
+    {
+      "id": "s4",
+      "nameVi": "pronunciation/speaking 4",
+      "nameEn": "Speaking (S4)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + mic để record âm thanh của học sinh",
+      "sourceDifficulty": 4,
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 15
+      },
+      "description": "nghe câu hỏi và tự trả lời đúng theo hình ảnh cho sẵn"
+    },
+    {
+      "id": "s5",
+      "nameVi": "Nói câu hoàn chỉnh",
+      "nameEn": "Speaking 5 (full response)",
+      "stage": "practice",
+      "difficulty": 3,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + mic để record âm thanh của học sinh",
+      "sourceDifficulty": 5,
+      "source": {
+        "sheet": "Topic",
+        "row": 22
+      },
+      "description": "nghe câu hỏi và tự trả lời đúng theo hình ảnh cho sẵn, dạng nguyên câu"
+    },
+    {
+      "id": "speaking",
+      "nameVi": "Luyện nói / phát âm",
+      "nameEn": "Speaking / pronunciation practice",
+      "stage": "practice",
+      "difficulty": null,
+      "weight": null,
+      "weightSlot": null,
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": null
+    },
+    {
+      "id": "test",
+      "nameVi": "Kiểm tra",
+      "nameEn": "Test",
+      "stage": "test",
+      "difficulty": null,
+      "weight": 0.3,
+      "weightSlot": "test",
+      "skillIds": [],
+      "inputMode": null
+    },
+    {
+      "id": "test-1",
+      "nameVi": "assessment",
+      "nameEn": "Test (TEST 1)",
+      "stage": "test",
+      "difficulty": null,
+      "weight": 0.3,
+      "weightSlot": "test",
+      "skillIds": [
+        "listening"
+      ],
+      "inputMode": "nghe audio + nhìn hình ảnh + chọn đúng 1 trong 3 hình",
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 19
+      },
+      "description": "cùng định dạng với các game đã làm nhưng sẽ thay đổi hình ảnh; tăng số lượng hình ảnh lựa chọn; vẫn là hình thức play đã biết"
+    },
+    {
+      "id": "test-2",
+      "nameVi": "Pronunciation Check",
+      "nameEn": "Test (TEST 2)",
+      "stage": "test",
+      "difficulty": null,
+      "weight": 0.3,
+      "weightSlot": "test",
+      "skillIds": [
+        "speaking",
+        "pronunciation"
+      ],
+      "inputMode": "Nghe audio câu hỏi + Hình ảnh + mic để record âm thanh của học sinh",
+      "source": {
+        "sheet": "Nhóm outcomes",
+        "row": 20
+      },
+      "description": "Nghe câu hỏi và đưa ra đáp án theo từ đơn."
+    },
+    {
+      "id": "test-counting",
+      "nameVi": "Kiểm tra đếm",
+      "nameEn": "Counting test",
+      "stage": "test",
+      "difficulty": null,
+      "weight": 0.3,
+      "weightSlot": "test",
+      "skillIds": [
+        "math"
+      ],
+      "inputMode": null
+    },
+    {
+      "id": "test-structure",
+      "nameVi": "Kiểm tra cấu trúc",
+      "nameEn": "Structure test",
+      "stage": "test",
+      "difficulty": null,
+      "weight": 0.3,
+      "weightSlot": "test",
+      "skillIds": [
+        "structure"
+      ],
+      "inputMode": null
+    }
+  ],
+  "outcomes": [
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "Bye-bye",
+      "activityIds": [
+        "new-1",
+        "p2",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 3
+        },
+        {
+          "sheet": "M0",
+          "row": 6
+        },
+        {
+          "sheet": "M0",
+          "row": 8
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "greetings",
+      "id": "M0-U0-L1-STR-bye-bye"
+    },
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "Hello",
+      "activityIds": [
+        "new-1",
+        "p1",
+        "p2",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 2
+        },
+        {
+          "sheet": "M0",
+          "row": 4
+        },
+        {
+          "sheet": "M0",
+          "row": 5
+        },
+        {
+          "sheet": "M0",
+          "row": 7
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "greetings",
+      "id": "M0-U0-L1-STR-hello"
+    },
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "boy",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 9
+        },
+        {
+          "sheet": "M0",
+          "row": 13
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "gender",
+      "id": "M0-U0-L1-VOC-boy"
+    },
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "boy/girl",
+      "activityIds": [
+        "p1",
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 11
+        },
+        {
+          "sheet": "M0",
+          "row": 12
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "gender",
+      "id": "M0-U0-L1-VOC-boy-girl"
+    },
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "girl",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 10
+        },
+        {
+          "sheet": "M0",
+          "row": 14
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "gender",
+      "id": "M0-U0-L1-VOC-girl"
+    },
+    {
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 6,
+      "skillId": "math",
+      "kind": "math",
+      "text": "red/blue/circle",
+      "activityIds": [
+        "review-1",
+        "review-skills"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 60
+        },
+        {
+          "sheet": "M0",
+          "row": 61
+        },
+        {
+          "sheet": "M0",
+          "row": 62
+        }
+      ],
+      "topicId": "math",
+      "id": "M0-U0-L6-MAT-red-blue-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "ears",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 15
+        },
+        {
+          "sheet": "M0",
+          "row": 23
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "body-part",
+      "id": "M0-U2-L2-VOC-ears"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "eyes",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 16
+        },
+        {
+          "sheet": "M0",
+          "row": 24
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "body-part",
+      "id": "M0-U2-L2-VOC-eyes"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "mouth",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 17
+        },
+        {
+          "sheet": "M0",
+          "row": 25
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "body-part",
+      "id": "M0-U2-L2-VOC-mouth"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "nose",
+      "activityIds": [
+        "new-1",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 18
+        },
+        {
+          "sheet": "M0",
+          "row": 26
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "body-part",
+      "id": "M0-U2-L2-VOC-nose"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "circle",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 43
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-shape",
+      "id": "M0-U2-L3-STR-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "red/blue",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 37
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-color",
+      "id": "M0-U2-L3-STR-red-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "blue",
+      "activityIds": [
+        "new-2",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 34
+        },
+        {
+          "sheet": "M0",
+          "row": 39
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-color",
+      "id": "M0-U2-L3-VOC-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "circle",
+      "activityIds": [
+        "new-1",
+        "p2",
+        "p3",
+        "speaking"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 40
+        },
+        {
+          "sheet": "M0",
+          "row": 41
+        },
+        {
+          "sheet": "M0",
+          "row": 42
+        },
+        {
+          "sheet": "M0",
+          "row": 44
+        }
+      ],
+      "sourceDifficulty": 2,
+      "topicId": "math-shape",
+      "id": "M0-U2-L3-VOC-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "red",
+      "activityIds": [
+        "new-2",
+        "speaking"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 33
+        },
+        {
+          "sheet": "M0",
+          "row": 38
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-color",
+      "id": "M0-U2-L3-VOC-red"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "red/blue",
+      "activityIds": [
+        "p2",
+        "p3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 35
+        },
+        {
+          "sheet": "M0",
+          "row": 36
+        }
+      ],
+      "sourceDifficulty": 2,
+      "topicId": "math-color",
+      "id": "M0-U2-L3-VOC-red-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "math",
+      "kind": "math",
+      "text": "circle",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 47
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-shape",
+      "id": "M0-U2-L4-MAT-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "math",
+      "kind": "math",
+      "text": "red/blue",
+      "activityIds": [
+        "p1",
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 45
+        },
+        {
+          "sheet": "M0",
+          "row": 46
+        }
+      ],
+      "sourceDifficulty": 1,
+      "topicId": "math-color",
+      "id": "M0-U2-L4-MAT-red-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "nose/eyes/mouth/ears",
+      "activityIds": [
+        "p3",
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 54
+        },
+        {
+          "sheet": "M0",
+          "row": 55
+        }
+      ],
+      "sourceDifficulty": 3,
+      "topicId": "body-part",
+      "id": "M0-U2-L5-VOC-nose-eyes-mouth-ears"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 7,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "cookie/friend",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 76
+        },
+        {
+          "sheet": "M0",
+          "row": 77
+        },
+        {
+          "sheet": "M0",
+          "row": 78
+        },
+        {
+          "sheet": "M0",
+          "row": 79
+        },
+        {
+          "sheet": "M0",
+          "row": 80
+        }
+      ],
+      "topicId": "people-family",
+      "id": "M0-U3-L7-VOC-cookie-friend"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 7,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "mom/dad/grandma",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 71
+        },
+        {
+          "sheet": "M0",
+          "row": 72
+        },
+        {
+          "sheet": "M0",
+          "row": 73
+        },
+        {
+          "sheet": "M0",
+          "row": 74
+        },
+        {
+          "sheet": "M0",
+          "row": 75
+        }
+      ],
+      "topicId": "people-family",
+      "id": "M0-U3-L7-VOC-mom-dad-grandma"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 8,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "number 1",
+      "activityIds": [
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 84
+        },
+        {
+          "sheet": "M0",
+          "row": 85
+        }
+      ],
+      "topicId": "math-number",
+      "id": "M0-U3-L8-STR-number-1"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "number 1",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 81
+        },
+        {
+          "sheet": "M0",
+          "row": 82
+        },
+        {
+          "sheet": "M0",
+          "row": 83
+        },
+        {
+          "sheet": "M0",
+          "row": 86
+        }
+      ],
+      "topicId": "math-number",
+      "id": "M0-U3-L8-VOC-number-1"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Test Day 7",
+      "activityIds": [
+        "test-1",
+        "test-2"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 90
+        },
+        {
+          "sheet": "M0",
+          "row": 91
+        },
+        {
+          "sheet": "M0",
+          "row": 92
+        }
+      ],
+      "id": "M0-U3-L8-VOC-test-day-7"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "blue",
+      "activityIds": [
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 96
+        }
+      ],
+      "topicId": "math-color",
+      "id": "M0-U3-L9-STR-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "circle",
+      "activityIds": [
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 97
+        }
+      ],
+      "topicId": "math-color",
+      "id": "M0-U3-L9-STR-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What shape is it? Circle\nWhat color is it? Blue",
+      "activityIds": [
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 99
+        }
+      ],
+      "topicId": "math",
+      "id": "M0-U3-L9-STR-what-shape-is-it-circle-what-color-is-it-blue"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "book",
+      "activityIds": [
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 95
+        }
+      ],
+      "topicId": "school-objects",
+      "id": "M0-U3-L9-VOC-book"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "book/blue/circle",
+      "activityIds": [
+        "new"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 94
+        }
+      ],
+      "topicId": "school-objects",
+      "id": "M0-U3-L9-VOC-book-blue-circle"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "circle/blue/book",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 98
+        }
+      ],
+      "topicId": "math",
+      "id": "M0-U3-L9-VOC-circle-blue-book"
+    },
+    {
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 10,
+      "skillId": "math",
+      "kind": "math",
+      "text": "Test Day 8-9",
+      "activityIds": [
+        "test-1",
+        "test-structure",
+        "test-2"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 108
+        },
+        {
+          "sheet": "M0",
+          "row": 109
+        },
+        {
+          "sheet": "M0",
+          "row": 110
+        }
+      ],
+      "topicId": "math",
+      "id": "M0-U3-L10-MAT-test-day-8-9"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "Can I have a bear/truck/ car/doll, please?\nThank you!",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 135
+        },
+        {
+          "sheet": "M0",
+          "row": 136
+        },
+        {
+          "sheet": "M0",
+          "row": 137
+        }
+      ],
+      "topicId": "toys",
+      "id": "M0-U4-L13-STR-can-i-have-a-bear-truck-car-doll-please-thank-you"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bear/truck/car/doll",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 128
+        },
+        {
+          "sheet": "M0",
+          "row": 129
+        },
+        {
+          "sheet": "M0",
+          "row": 130
+        },
+        {
+          "sheet": "M0",
+          "row": 131
+        }
+      ],
+      "topicId": "toys",
+      "id": "M0-U4-L13-VOC-bear-truck-car-doll"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "please",
+      "activityIds": [
+        "new"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 132
+        }
+      ],
+      "topicId": "manner-greeting",
+      "id": "M0-U4-L13-VOC-please"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "please / Thank you!",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 134
+        }
+      ],
+      "topicId": "manner-greeting",
+      "id": "M0-U4-L13-VOC-please-thank-you"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Thank you!",
+      "activityIds": [
+        "new"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 133
+        }
+      ],
+      "topicId": "manner-greeting",
+      "id": "M0-U4-L13-VOC-thank-you"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 14,
+      "skillId": "math",
+      "kind": "math",
+      "text": "Test Day 13,14",
+      "activityIds": [
+        "test-1",
+        "test-structure",
+        "test-2"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 148
+        },
+        {
+          "sheet": "M0",
+          "row": 149
+        },
+        {
+          "sheet": "M0",
+          "row": 150
+        }
+      ],
+      "id": "M0-U4-L14-MAT-test-day-13-14"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 14,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "number 2",
+      "activityIds": [
+        "counting",
+        "practice"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 141
+        },
+        {
+          "sheet": "M0",
+          "row": 142
+        },
+        {
+          "sheet": "M0",
+          "row": 146
+        },
+        {
+          "sheet": "M0",
+          "row": 147
+        }
+      ],
+      "topicId": "math-number",
+      "id": "M0-U4-L14-STR-number-2"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 14,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "number 2",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 138
+        },
+        {
+          "sheet": "M0",
+          "row": 139
+        },
+        {
+          "sheet": "M0",
+          "row": 140
+        },
+        {
+          "sheet": "M0",
+          "row": 143
+        }
+      ],
+      "topicId": "math-number",
+      "id": "M0-U4-L14-VOC-number-2"
+    },
+    {
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 16,
+      "skillId": "math",
+      "kind": "math",
+      "text": "Test Day 15,16",
+      "activityIds": [
+        "test-1",
+        "test-structure",
+        "test-2"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 176
+        },
+        {
+          "sheet": "M0",
+          "row": 177
+        },
+        {
+          "sheet": "M0",
+          "row": 178
+        }
+      ],
+      "id": "M0-U4-L16-MAT-test-day-15-16"
+    },
+    {
+      "levelId": "M0",
+      "unit": 5,
+      "lesson": 19,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "dress/hat/T-shirt/pants",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 200
+        },
+        {
+          "sheet": "M0",
+          "row": 201
+        },
+        {
+          "sheet": "M0",
+          "row": 202
+        },
+        {
+          "sheet": "M0",
+          "row": 203
+        }
+      ],
+      "topicId": "clothes",
+      "id": "M0-U5-L19-VOC-dress-hat-t-shirt-pants"
+    },
+    {
+      "levelId": "M0",
+      "unit": 5,
+      "lesson": 20,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "How is it? \nbig hat/...\nlittle hat/...",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 211
+        },
+        {
+          "sheet": "M0",
+          "row": 212
+        },
+        {
+          "sheet": "M0",
+          "row": 213
+        }
+      ],
+      "topicId": "adjective",
+      "id": "M0-U5-L20-STR-how-is-it-big-hat-little-hat"
+    },
+    {
+      "levelId": "M0",
+      "unit": 5,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "little/big",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 207
+        },
+        {
+          "sheet": "M0",
+          "row": 208
+        },
+        {
+          "sheet": "M0",
+          "row": 209
+        },
+        {
+          "sheet": "M0",
+          "row": 210
+        }
+      ],
+      "topicId": "adjective",
+      "id": "M0-U5-L20-VOC-little-big"
+    },
+    {
+      "levelId": "M0",
+      "unit": 6,
+      "lesson": 25,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "I like apples/...",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 260
+        },
+        {
+          "sheet": "M0",
+          "row": 261
+        },
+        {
+          "sheet": "M0",
+          "row": 262
+        }
+      ],
+      "topicId": "food-and-drinks",
+      "id": "M0-U6-L25-STR-i-like-apples"
+    },
+    {
+      "levelId": "M0",
+      "unit": 6,
+      "lesson": 25,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "apple/banana/orange/juice",
+      "activityIds": [
+        "new",
+        "practice",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M0",
+          "row": 256
+        },
+        {
+          "sheet": "M0",
+          "row": 257
+        },
+        {
+          "sheet": "M0",
+          "row": 258
+        },
+        {
+          "sheet": "M0",
+          "row": 259
+        }
+      ],
+      "topicId": "food-and-drinks",
+      "id": "M0-U6-L25-VOC-apple-banana-orange-juice"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a book.",
+      "activityIds": [
+        "new-3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 19
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-STR-it-is-a-book"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a chair.",
+      "activityIds": [
+        "new-3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 21
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-STR-it-is-a-chair"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a crayon.",
+      "activityIds": [
+        "new-3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 18
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-STR-it-is-a-crayon"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a pencil.",
+      "activityIds": [
+        "new-3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 17
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-STR-it-is-a-pencil"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a pencil/crayon/table/chair.",
+      "activityIds": [
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 24
+        }
+      ],
+      "sourceDifficulty": 3,
+      "id": "M1-U1-L1-STR-it-is-a-pencil-crayon-table-chair"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is a table.",
+      "activityIds": [
+        "new-3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 20
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-STR-it-is-a-table"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "book",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 14
+        }
+      ],
+      "id": "M1-U1-L1-VOC-book"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "book. It is a book.",
+      "activityIds": [
+        "new-1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 5
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U1-L1-VOC-book-it-is-a-book"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "chair",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 16
+        }
+      ],
+      "id": "M1-U1-L1-VOC-chair"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "chair. It is a chair.",
+      "activityIds": [
+        "new-1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 7
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U1-L1-VOC-chair-it-is-a-chair"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "crayon",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 13
+        }
+      ],
+      "id": "M1-U1-L1-VOC-crayon"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "crayon. It is a crayon.",
+      "activityIds": [
+        "new-1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 4
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U1-L1-VOC-crayon-it-is-a-crayon"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pencil",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 11
+        }
+      ],
+      "id": "M1-U1-L1-VOC-pencil"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pencil. It is a pencil.",
+      "activityIds": [
+        "new-1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 3
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U1-L1-VOC-pencil-it-is-a-pencil"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pencil/scissors/crayon/table/chair",
+      "activityIds": [
+        "p1",
+        "p3",
+        "p2"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 9
+        },
+        {
+          "sheet": "M1",
+          "row": 10
+        },
+        {
+          "sheet": "M1",
+          "row": 22
+        },
+        {
+          "sheet": "M1",
+          "row": 23
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U1-L1-VOC-pencil-scissors-crayon-table-chair"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "scissors",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 8
+        },
+        {
+          "sheet": "M1",
+          "row": 12
+        }
+      ],
+      "id": "M1-U1-L1-VOC-scissors"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "table",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 15
+        }
+      ],
+      "id": "M1-U1-L1-VOC-table"
+    },
+    {
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "table. It is a table.",
+      "activityIds": [
+        "new-1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 6
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U1-L1-VOC-table-it-is-a-table"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "This is my doll/bear/car/boat",
+      "activityIds": [
+        "p2",
+        "p3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 29
+        },
+        {
+          "sheet": "M1",
+          "row": 35
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U2-L2-STR-this-is-my-doll-bear-car-boat"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bear",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 26
+        },
+        {
+          "sheet": "M1",
+          "row": 32
+        }
+      ],
+      "id": "M1-U2-L2-VOC-bear"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "boat",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 28
+        },
+        {
+          "sheet": "M1",
+          "row": 34
+        }
+      ],
+      "id": "M1-U2-L2-VOC-boat"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "car",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 27
+        },
+        {
+          "sheet": "M1",
+          "row": 33
+        }
+      ],
+      "id": "M1-U2-L2-VOC-car"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "doll",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 25
+        },
+        {
+          "sheet": "M1",
+          "row": 31
+        }
+      ],
+      "id": "M1-U2-L2-VOC-doll"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "doll/bear/car/boat",
+      "activityIds": [
+        "p3",
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 30
+        },
+        {
+          "sheet": "M1",
+          "row": 36
+        }
+      ],
+      "sourceDifficulty": 3,
+      "id": "M1-U2-L2-VOC-doll-bear-car-boat"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "This is my doll/bear/car/boat",
+      "activityIds": [
+        "p5"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 49
+        }
+      ],
+      "sourceDifficulty": 4,
+      "id": "M1-U2-L3-STR-this-is-my-doll-bear-car-boat"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bus",
+      "activityIds": [
+        "new",
+        "p1",
+        "p3",
+        "speaking"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 43
+        },
+        {
+          "sheet": "M1",
+          "row": 44
+        },
+        {
+          "sheet": "M1",
+          "row": 45
+        },
+        {
+          "sheet": "M1",
+          "row": 46
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U2-L3-VOC-bus"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "Big T",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 51
+        },
+        {
+          "sheet": "M1",
+          "row": 58
+        }
+      ],
+      "id": "M1-U2-L4-PHO-big-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "Letter T",
+      "activityIds": [
+        "new"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 50
+        }
+      ],
+      "id": "M1-U2-L4-PHO-letter-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "Letter T / big T/ Small T/ Sound of letter T",
+      "activityIds": [
+        "p1",
+        "p3"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 56
+        },
+        {
+          "sheet": "M1",
+          "row": 63
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U2-L4-PHO-letter-t-big-t-small-t-sound-of-letter-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "Small t",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 52
+        },
+        {
+          "sheet": "M1",
+          "row": 59
+        }
+      ],
+      "id": "M1-U2-L4-PHO-small-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "sound of letter T - /t/",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 53
+        },
+        {
+          "sheet": "M1",
+          "row": 60
+        }
+      ],
+      "id": "M1-U2-L4-PHO-sound-of-letter-t-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "table",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 55
+        },
+        {
+          "sheet": "M1",
+          "row": 62
+        }
+      ],
+      "id": "M1-U2-L4-PHO-table"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "table/turtle",
+      "activityIds": [
+        "p2",
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 57
+        },
+        {
+          "sheet": "M1",
+          "row": 64
+        }
+      ],
+      "sourceDifficulty": 3,
+      "id": "M1-U2-L4-PHO-table-turtle"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "turtle",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 54
+        },
+        {
+          "sheet": "M1",
+          "row": 61
+        }
+      ],
+      "id": "M1-U2-L4-PHO-turtle"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "blue",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 72
+        },
+        {
+          "sheet": "M1",
+          "row": 74
+        },
+        {
+          "sheet": "M1",
+          "row": 81
+        }
+      ],
+      "id": "M1-U2-L5-VOC-blue"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "red",
+      "activityIds": [
+        "new",
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 71
+        },
+        {
+          "sheet": "M1",
+          "row": 73
+        },
+        {
+          "sheet": "M1",
+          "row": 80
+        }
+      ],
+      "id": "M1-U2-L5-VOC-red"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "red/blue",
+      "activityIds": [
+        "p1",
+        "p3",
+        "p4",
+        "p5"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 76
+        },
+        {
+          "sheet": "M1",
+          "row": 77
+        },
+        {
+          "sheet": "M1",
+          "row": 78
+        },
+        {
+          "sheet": "M1",
+          "row": 79
+        }
+      ],
+      "sourceDifficulty": 4,
+      "id": "M1-U2-L5-VOC-red-blue"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "table",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 86
+        }
+      ],
+      "id": "M1-U2-L6-PHO-table"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "phonics",
+      "kind": "phonics",
+      "text": "turtle",
+      "activityIds": [
+        "speaking"
+      ],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 85
+        }
+      ],
+      "id": "M1-U2-L6-PHO-turtle"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is letter T.",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 84
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L6-STR-it-is-letter-t"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 7,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is red/blue.",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 101
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L7-STR-it-is-red-blue"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 7,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "This is my doll/bear/car/boat",
+      "activityIds": [
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 98
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L7-STR-this-is-my-doll-bear-car-boat"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 7,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "blue",
+      "activityIds": [
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 103
+        }
+      ],
+      "sourceDifficulty": 3,
+      "id": "M1-U2-L7-VOC-blue"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 7,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "red",
+      "activityIds": [
+        "p4"
+      ],
+      "difficulty": 3,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 102
+        }
+      ],
+      "sourceDifficulty": 3,
+      "id": "M1-U2-L7-VOC-red"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is number 1.",
+      "activityIds": [
+        "new-3",
+        "p2"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 106
+        },
+        {
+          "sheet": "M1",
+          "row": 113
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U2-L8-STR-it-is-number-1"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "It is number 2.",
+      "activityIds": [
+        "new-3",
+        "p2"
+      ],
+      "difficulty": 2,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 107
+        },
+        {
+          "sheet": "M1",
+          "row": 114
+        }
+      ],
+      "sourceDifficulty": 2,
+      "id": "M1-U2-L8-STR-it-is-number-2"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Number 1",
+      "activityIds": [
+        "new",
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 104
+        },
+        {
+          "sheet": "M1",
+          "row": 111
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L8-VOC-number-1"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Number 1/ number 2",
+      "activityIds": [
+        "speaking",
+        "p1"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 108
+        },
+        {
+          "sheet": "M1",
+          "row": 109
+        },
+        {
+          "sheet": "M1",
+          "row": 110
+        },
+        {
+          "sheet": "M1",
+          "row": 115
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L8-VOC-number-1-number-2"
+    },
+    {
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Number 2",
+      "activityIds": [
+        "new",
+        "p2"
+      ],
+      "difficulty": 1,
+      "sourceRows": [
+        {
+          "sheet": "M1",
+          "row": 105
+        },
+        {
+          "sheet": "M1",
+          "row": 112
+        }
+      ],
+      "sourceDifficulty": 1,
+      "id": "M1-U2-L8-VOC-number-2"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What is this?\nThis is my pencil.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 3
+        }
+      ],
+      "id": "M2-U1-L1-STR-what-is-this-this-is-my-pencil"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "book",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 6
+        }
+      ],
+      "id": "M2-U1-L1-VOC-book"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "marker",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 7
+        }
+      ],
+      "id": "M2-U1-L1-VOC-marker"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pencil",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 5
+        }
+      ],
+      "id": "M2-U1-L1-VOC-pencil"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "picture",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 3
+        }
+      ],
+      "id": "M2-U1-L1-VOC-picture"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "tape",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 4
+        }
+      ],
+      "id": "M2-U1-L1-VOC-tape"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 2,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What color is it?\nIt's pink.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 8
+        }
+      ],
+      "id": "M2-U1-L2-STR-what-color-is-it-it-s-pink"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "ball",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 10
+        }
+      ],
+      "id": "M2-U1-L2-VOC-ball"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pink",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 8
+        }
+      ],
+      "id": "M2-U1-L2-VOC-pink"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 2,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "purple",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 9
+        }
+      ],
+      "id": "M2-U1-L2-VOC-purple"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What is this?\nThis is my backpack.\nWhat color is it?\nIt's orange.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 11
+        }
+      ],
+      "id": "M2-U1-L3-STR-what-is-this-this-is-my-backpack-what-color-is-it-it"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "backpack",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 11
+        }
+      ],
+      "id": "M2-U1-L3-VOC-backpack"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "blue",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 14
+        }
+      ],
+      "id": "M2-U1-L3-VOC-blue"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "green",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 15
+        }
+      ],
+      "id": "M2-U1-L3-VOC-green"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "jacket",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 12
+        }
+      ],
+      "id": "M2-U1-L3-VOC-jacket"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "journal",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 13
+        }
+      ],
+      "id": "M2-U1-L3-VOC-journal"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "orange",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 16
+        }
+      ],
+      "id": "M2-U1-L3-VOC-orange"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What color is it? - It's blue.\nWhat color makes purple? - Blue and red make purple.\nWhat color makes pink? - White and red make pink.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 17
+        }
+      ],
+      "id": "M2-U1-L4-STR-what-color-is-it-it-s-blue-what-color-makes-purple-b"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "pink",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 19
+        }
+      ],
+      "id": "M2-U1-L4-VOC-pink"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "purple",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 18
+        }
+      ],
+      "id": "M2-U1-L4-VOC-purple"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "review: yellow, blue, red, green",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 20
+        }
+      ],
+      "id": "M2-U1-L4-VOC-review-yellow-blue-red-green"
+    },
+    {
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "white",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 17
+        }
+      ],
+      "id": "M2-U1-L4-VOC-white"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What can you taste? - I can taste an apple.\nWhat can you see? - I can see a a mountain.\nWhat can you smell? - I can smell a flower.\nWhat can you hear? - I can hear a bird.\nWhat can you feel? - I can feel a tree.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 21
+        }
+      ],
+      "id": "M2-U2-L5-STR-what-can-you-taste-i-can-taste-an-apple-what-can-you"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "feel",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 24
+        }
+      ],
+      "id": "M2-U2-L5-VOC-feel"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "hear",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 25
+        }
+      ],
+      "id": "M2-U2-L5-VOC-hear"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "see",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 22
+        }
+      ],
+      "id": "M2-U2-L5-VOC-see"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "smell",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 23
+        }
+      ],
+      "id": "M2-U2-L5-VOC-smell"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "taste",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 21
+        }
+      ],
+      "id": "M2-U2-L5-VOC-taste"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What can you taste? - I can taste an apple.\nWhat can you see? - I can see a a mountain.\nWhat can you smell? - I can smell a flower.\nWhat can you hear? - I can hear a bird.\nWhat can you feel? - I can feel a tree.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 26
+        }
+      ],
+      "id": "M2-U2-L6-STR-what-can-you-taste-i-can-taste-an-apple-what-can-you"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What shape can you see? - A rectangle\nIs it big or little? It's big.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 31
+        }
+      ],
+      "id": "M2-U2-L6-STR-what-shape-can-you-see-a-rectangle-is-it-big-or-litt"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "feel",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 29
+        }
+      ],
+      "id": "M2-U2-L6-VOC-feel"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "hear",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 30
+        }
+      ],
+      "id": "M2-U2-L6-VOC-hear"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "rectangle",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 31
+        }
+      ],
+      "id": "M2-U2-L6-VOC-rectangle"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "review: circle, square, big, little",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 32
+        }
+      ],
+      "id": "M2-U2-L6-VOC-review-circle-square-big-little"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "see",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 27
+        }
+      ],
+      "id": "M2-U2-L6-VOC-see"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "smell",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 28
+        }
+      ],
+      "id": "M2-U2-L6-VOC-smell"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "taste",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 26
+        }
+      ],
+      "id": "M2-U2-L6-VOC-taste"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 7,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Experiment: What can you smell?\nSkills: Button and unbutton",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 33
+        }
+      ],
+      "id": "M2-U2-L7-VOC-experiment-what-can-you-smell-skills-button-and-unbu"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What letter is it? It's letter Ff.\nIs it a big F or small f? It's big/small F\nWhat sound does Letter Ff say? F says /f/.\nWhat is letter F for? F is for feet.\n\nThe same questions with letter G.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 34
+        }
+      ],
+      "id": "M2-U2-L8-STR-what-letter-is-it-it-s-letter-ff-is-it-a-big-f-or-sm"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "feet",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 42
+        }
+      ],
+      "id": "M2-U2-L8-VOC-feet"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "fingers",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 43
+        }
+      ],
+      "id": "M2-U2-L8-VOC-fingers"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "game",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 40
+        }
+      ],
+      "id": "M2-U2-L8-VOC-game"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "green",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 41
+        }
+      ],
+      "id": "M2-U2-L8-VOC-green"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter big F",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 36
+        }
+      ],
+      "id": "M2-U2-L8-VOC-letter-big-f"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter big G",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 34
+        }
+      ],
+      "id": "M2-U2-L8-VOC-letter-big-g"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter small f",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 37
+        }
+      ],
+      "id": "M2-U2-L8-VOC-letter-small-f"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter small g",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 35
+        }
+      ],
+      "id": "M2-U2-L8-VOC-letter-small-g"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "sound /f/",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 39
+        }
+      ],
+      "id": "M2-U2-L8-VOC-sound-f"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "sound /g/",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 38
+        }
+      ],
+      "id": "M2-U2-L8-VOC-sound-g"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 9,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Grammar: Is it sweet?\nYes / No",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 44
+        }
+      ],
+      "id": "M2-U2-L9-VOC-grammar-is-it-sweet-yes-no"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 9,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Story: What is it?",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 45
+        }
+      ],
+      "id": "M2-U2-L9-VOC-story-what-is-it"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 10,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "skills",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 46
+        }
+      ],
+      "id": "M2-U2-L10-VOC-skills"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 11,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What number is it?\nHow many ...?\nLet's count from 0-5 / 5-0.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 47
+        }
+      ],
+      "id": "M2-U2-L11-STR-what-number-is-it-how-many-let-s-count-from-0-5-5-0"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 11,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "numbers 0-5\nCount backward and forward",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 47
+        }
+      ],
+      "id": "M2-U2-L11-VOC-numbers-0-5-count-backward-and-forward"
+    },
+    {
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 12,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "revision",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 48
+        }
+      ],
+      "id": "M2-U2-L12-VOC-revision"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "Where is it? - It is a living room.\nWhere is (Mom)? - Mom is in the (kitchen).",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 49
+        }
+      ],
+      "id": "M2-U3-L13-STR-where-is-it-it-is-a-living-room-where-is-mom-mom-is"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bathroom",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 49
+        }
+      ],
+      "id": "M2-U3-L13-VOC-bathroom"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bedroom",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 50
+        }
+      ],
+      "id": "M2-U3-L13-VOC-bedroom"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "house",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 53
+        }
+      ],
+      "id": "M2-U3-L13-VOC-house"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "kitchen",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 51
+        }
+      ],
+      "id": "M2-U3-L13-VOC-kitchen"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "living room",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 52
+        }
+      ],
+      "id": "M2-U3-L13-VOC-living-room"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 14,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What do you like to do? - I like to dance.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 54
+        }
+      ],
+      "id": "M2-U3-L14-STR-what-do-you-like-to-do-i-like-to-dance"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 14,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "play",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 54
+        }
+      ],
+      "id": "M2-U3-L14-VOC-play"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 14,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "read",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 56
+        }
+      ],
+      "id": "M2-U3-L14-VOC-read"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 14,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "swim",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 55
+        }
+      ],
+      "id": "M2-U3-L14-VOC-swim"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "How tall is your appartment?",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 59
+        }
+      ],
+      "id": "M2-U3-L15-STR-how-tall-is-your-appartment"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "Where do you live? - I live in a house.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 57
+        }
+      ],
+      "id": "M2-U3-L15-STR-where-do-you-live-i-live-in-a-house"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "appartment",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 58
+        }
+      ],
+      "id": "M2-U3-L15-VOC-appartment"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "house",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 57
+        }
+      ],
+      "id": "M2-U3-L15-VOC-house"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Math: measuring house and appartment",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 59
+        }
+      ],
+      "id": "M2-U3-L15-VOC-math-measuring-house-and-appartment"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What letter is it? It's letter O.\nIs it a big O or small o? It's big/small O\nWhat sound does Letter Oo say? O says /o/.\nWhat is letter O for? O is for on.\n\nThe same questions with letter K.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 60
+        }
+      ],
+      "id": "M2-U3-L16-STR-what-letter-is-it-it-s-letter-o-is-it-a-big-o-or-sma"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "kangaroo",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 68
+        }
+      ],
+      "id": "M2-U3-L16-VOC-kangaroo"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "kick",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 69
+        }
+      ],
+      "id": "M2-U3-L16-VOC-kick"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter big K",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 62
+        }
+      ],
+      "id": "M2-U3-L16-VOC-letter-big-k"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter big O",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 60
+        }
+      ],
+      "id": "M2-U3-L16-VOC-letter-big-o"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter small k",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 63
+        }
+      ],
+      "id": "M2-U3-L16-VOC-letter-small-k"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "letter small o",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 61
+        }
+      ],
+      "id": "M2-U3-L16-VOC-letter-small-o"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "octopus",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 67
+        }
+      ],
+      "id": "M2-U3-L16-VOC-octopus"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "on",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 66
+        }
+      ],
+      "id": "M2-U3-L16-VOC-on"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "sound /k/",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 65
+        }
+      ],
+      "id": "M2-U3-L16-VOC-sound-k"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "sound /o/",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 64
+        }
+      ],
+      "id": "M2-U3-L16-VOC-sound-o"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 17,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Grammar: There is / There are ...",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 70
+        }
+      ],
+      "id": "M2-U3-L17-VOC-grammar-there-is-there-are"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 17,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "Story: Our families",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 71
+        }
+      ],
+      "id": "M2-U3-L17-VOC-story-our-families"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 18,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "skills",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 72
+        }
+      ],
+      "id": "M2-U3-L18-VOC-skills"
+    },
+    {
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 19,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "revision",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 73
+        }
+      ],
+      "id": "M2-U3-L19-VOC-revision"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "structure",
+      "kind": "structure",
+      "text": "What animal is it? - It's a/an ...\nWhat animal has wings? - A bat has wings. \nWhat animal doesn't have wings? - A mouse doesn’t have wings.",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 74
+        }
+      ],
+      "id": "M2-U4-L20-STR-what-animal-is-it-it-s-a-an-what-animal-has-wings-a"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bat",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 74
+        }
+      ],
+      "id": "M2-U4-L20-VOC-bat"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "bee",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 78
+        }
+      ],
+      "id": "M2-U4-L20-VOC-bee"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "lizard",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 76
+        }
+      ],
+      "id": "M2-U4-L20-VOC-lizard"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "mouse",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 75
+        }
+      ],
+      "id": "M2-U4-L20-VOC-mouse"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "owl",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 77
+        }
+      ],
+      "id": "M2-U4-L20-VOC-owl"
+    },
+    {
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "skillId": "vocabulary",
+      "kind": "vocabulary",
+      "text": "wings",
+      "activityIds": [],
+      "difficulty": null,
+      "sourceRows": [
+        {
+          "sheet": "List từ vựng - M2",
+          "row": 79
+        }
+      ],
+      "id": "M2-U4-L20-VOC-wings"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "M0-U0-L1",
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 1,
+      "outcomeIds": [
+        "M0-U0-L1-STR-bye-bye",
+        "M0-U0-L1-STR-hello",
+        "M0-U0-L1-VOC-boy",
+        "M0-U0-L1-VOC-boy-girl",
+        "M0-U0-L1-VOC-girl"
+      ]
+    },
+    {
+      "id": "M0-U0-L6",
+      "levelId": "M0",
+      "unit": 0,
+      "lesson": 6,
+      "outcomeIds": [
+        "M0-U0-L6-MAT-red-blue-circle"
+      ]
+    },
+    {
+      "id": "M0-U2-L2",
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 2,
+      "outcomeIds": [
+        "M0-U2-L2-VOC-ears",
+        "M0-U2-L2-VOC-eyes",
+        "M0-U2-L2-VOC-mouth",
+        "M0-U2-L2-VOC-nose"
+      ]
+    },
+    {
+      "id": "M0-U2-L3",
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 3,
+      "outcomeIds": [
+        "M0-U2-L3-STR-circle",
+        "M0-U2-L3-STR-red-blue",
+        "M0-U2-L3-VOC-blue",
+        "M0-U2-L3-VOC-circle",
+        "M0-U2-L3-VOC-red",
+        "M0-U2-L3-VOC-red-blue"
+      ]
+    },
+    {
+      "id": "M0-U2-L4",
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 4,
+      "outcomeIds": [
+        "M0-U2-L4-MAT-circle",
+        "M0-U2-L4-MAT-red-blue"
+      ]
+    },
+    {
+      "id": "M0-U2-L5",
+      "levelId": "M0",
+      "unit": 2,
+      "lesson": 5,
+      "outcomeIds": [
+        "M0-U2-L5-VOC-nose-eyes-mouth-ears"
+      ]
+    },
+    {
+      "id": "M0-U3-L7",
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 7,
+      "outcomeIds": [
+        "M0-U3-L7-VOC-cookie-friend",
+        "M0-U3-L7-VOC-mom-dad-grandma"
+      ]
+    },
+    {
+      "id": "M0-U3-L8",
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 8,
+      "outcomeIds": [
+        "M0-U3-L8-STR-number-1",
+        "M0-U3-L8-VOC-number-1",
+        "M0-U3-L8-VOC-test-day-7"
+      ]
+    },
+    {
+      "id": "M0-U3-L9",
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 9,
+      "outcomeIds": [
+        "M0-U3-L9-STR-blue",
+        "M0-U3-L9-STR-circle",
+        "M0-U3-L9-STR-what-shape-is-it-circle-what-color-is-it-blue",
+        "M0-U3-L9-VOC-book",
+        "M0-U3-L9-VOC-book-blue-circle",
+        "M0-U3-L9-VOC-circle-blue-book"
+      ]
+    },
+    {
+      "id": "M0-U3-L10",
+      "levelId": "M0",
+      "unit": 3,
+      "lesson": 10,
+      "outcomeIds": [
+        "M0-U3-L10-MAT-test-day-8-9"
+      ]
+    },
+    {
+      "id": "M0-U4-L13",
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 13,
+      "outcomeIds": [
+        "M0-U4-L13-STR-can-i-have-a-bear-truck-car-doll-please-thank-you",
+        "M0-U4-L13-VOC-bear-truck-car-doll",
+        "M0-U4-L13-VOC-please",
+        "M0-U4-L13-VOC-please-thank-you",
+        "M0-U4-L13-VOC-thank-you"
+      ]
+    },
+    {
+      "id": "M0-U4-L14",
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 14,
+      "outcomeIds": [
+        "M0-U4-L14-MAT-test-day-13-14",
+        "M0-U4-L14-STR-number-2",
+        "M0-U4-L14-VOC-number-2"
+      ]
+    },
+    {
+      "id": "M0-U4-L16",
+      "levelId": "M0",
+      "unit": 4,
+      "lesson": 16,
+      "outcomeIds": [
+        "M0-U4-L16-MAT-test-day-15-16"
+      ]
+    },
+    {
+      "id": "M0-U5-L19",
+      "levelId": "M0",
+      "unit": 5,
+      "lesson": 19,
+      "outcomeIds": [
+        "M0-U5-L19-VOC-dress-hat-t-shirt-pants"
+      ]
+    },
+    {
+      "id": "M0-U5-L20",
+      "levelId": "M0",
+      "unit": 5,
+      "lesson": 20,
+      "outcomeIds": [
+        "M0-U5-L20-STR-how-is-it-big-hat-little-hat",
+        "M0-U5-L20-VOC-little-big"
+      ]
+    },
+    {
+      "id": "M0-U6-L25",
+      "levelId": "M0",
+      "unit": 6,
+      "lesson": 25,
+      "outcomeIds": [
+        "M0-U6-L25-STR-i-like-apples",
+        "M0-U6-L25-VOC-apple-banana-orange-juice"
+      ]
+    },
+    {
+      "id": "M1-U1-L1",
+      "levelId": "M1",
+      "unit": 1,
+      "lesson": 1,
+      "outcomeIds": [
+        "M1-U1-L1-STR-it-is-a-book",
+        "M1-U1-L1-STR-it-is-a-chair",
+        "M1-U1-L1-STR-it-is-a-crayon",
+        "M1-U1-L1-STR-it-is-a-pencil",
+        "M1-U1-L1-STR-it-is-a-pencil-crayon-table-chair",
+        "M1-U1-L1-STR-it-is-a-table",
+        "M1-U1-L1-VOC-book",
+        "M1-U1-L1-VOC-book-it-is-a-book",
+        "M1-U1-L1-VOC-chair",
+        "M1-U1-L1-VOC-chair-it-is-a-chair",
+        "M1-U1-L1-VOC-crayon",
+        "M1-U1-L1-VOC-crayon-it-is-a-crayon",
+        "M1-U1-L1-VOC-pencil",
+        "M1-U1-L1-VOC-pencil-it-is-a-pencil",
+        "M1-U1-L1-VOC-pencil-scissors-crayon-table-chair",
+        "M1-U1-L1-VOC-scissors",
+        "M1-U1-L1-VOC-table",
+        "M1-U1-L1-VOC-table-it-is-a-table"
+      ]
+    },
+    {
+      "id": "M1-U2-L2",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 2,
+      "outcomeIds": [
+        "M1-U2-L2-STR-this-is-my-doll-bear-car-boat",
+        "M1-U2-L2-VOC-bear",
+        "M1-U2-L2-VOC-boat",
+        "M1-U2-L2-VOC-car",
+        "M1-U2-L2-VOC-doll",
+        "M1-U2-L2-VOC-doll-bear-car-boat"
+      ]
+    },
+    {
+      "id": "M1-U2-L3",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 3,
+      "outcomeIds": [
+        "M1-U2-L3-STR-this-is-my-doll-bear-car-boat",
+        "M1-U2-L3-VOC-bus"
+      ]
+    },
+    {
+      "id": "M1-U2-L4",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 4,
+      "outcomeIds": [
+        "M1-U2-L4-PHO-big-t",
+        "M1-U2-L4-PHO-letter-t",
+        "M1-U2-L4-PHO-letter-t-big-t-small-t-sound-of-letter-t",
+        "M1-U2-L4-PHO-small-t",
+        "M1-U2-L4-PHO-sound-of-letter-t-t",
+        "M1-U2-L4-PHO-table",
+        "M1-U2-L4-PHO-table-turtle",
+        "M1-U2-L4-PHO-turtle"
+      ]
+    },
+    {
+      "id": "M1-U2-L5",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 5,
+      "outcomeIds": [
+        "M1-U2-L5-VOC-blue",
+        "M1-U2-L5-VOC-red",
+        "M1-U2-L5-VOC-red-blue"
+      ]
+    },
+    {
+      "id": "M1-U2-L6",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 6,
+      "outcomeIds": [
+        "M1-U2-L6-PHO-table",
+        "M1-U2-L6-PHO-turtle",
+        "M1-U2-L6-STR-it-is-letter-t"
+      ]
+    },
+    {
+      "id": "M1-U2-L7",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 7,
+      "outcomeIds": [
+        "M1-U2-L7-STR-it-is-red-blue",
+        "M1-U2-L7-STR-this-is-my-doll-bear-car-boat",
+        "M1-U2-L7-VOC-blue",
+        "M1-U2-L7-VOC-red"
+      ]
+    },
+    {
+      "id": "M1-U2-L8",
+      "levelId": "M1",
+      "unit": 2,
+      "lesson": 8,
+      "outcomeIds": [
+        "M1-U2-L8-STR-it-is-number-1",
+        "M1-U2-L8-STR-it-is-number-2",
+        "M1-U2-L8-VOC-number-1",
+        "M1-U2-L8-VOC-number-1-number-2",
+        "M1-U2-L8-VOC-number-2"
+      ]
+    },
+    {
+      "id": "M2-U1-L1",
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 1,
+      "outcomeIds": [
+        "M2-U1-L1-STR-what-is-this-this-is-my-pencil",
+        "M2-U1-L1-VOC-book",
+        "M2-U1-L1-VOC-marker",
+        "M2-U1-L1-VOC-pencil",
+        "M2-U1-L1-VOC-picture",
+        "M2-U1-L1-VOC-tape"
+      ]
+    },
+    {
+      "id": "M2-U1-L2",
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 2,
+      "outcomeIds": [
+        "M2-U1-L2-STR-what-color-is-it-it-s-pink",
+        "M2-U1-L2-VOC-ball",
+        "M2-U1-L2-VOC-pink",
+        "M2-U1-L2-VOC-purple"
+      ]
+    },
+    {
+      "id": "M2-U1-L3",
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 3,
+      "outcomeIds": [
+        "M2-U1-L3-STR-what-is-this-this-is-my-backpack-what-color-is-it-it",
+        "M2-U1-L3-VOC-backpack",
+        "M2-U1-L3-VOC-blue",
+        "M2-U1-L3-VOC-green",
+        "M2-U1-L3-VOC-jacket",
+        "M2-U1-L3-VOC-journal",
+        "M2-U1-L3-VOC-orange"
+      ]
+    },
+    {
+      "id": "M2-U1-L4",
+      "levelId": "M2",
+      "unit": 1,
+      "lesson": 4,
+      "outcomeIds": [
+        "M2-U1-L4-STR-what-color-is-it-it-s-blue-what-color-makes-purple-b",
+        "M2-U1-L4-VOC-pink",
+        "M2-U1-L4-VOC-purple",
+        "M2-U1-L4-VOC-review-yellow-blue-red-green",
+        "M2-U1-L4-VOC-white"
+      ]
+    },
+    {
+      "id": "M2-U2-L5",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 5,
+      "outcomeIds": [
+        "M2-U2-L5-STR-what-can-you-taste-i-can-taste-an-apple-what-can-you",
+        "M2-U2-L5-VOC-feel",
+        "M2-U2-L5-VOC-hear",
+        "M2-U2-L5-VOC-see",
+        "M2-U2-L5-VOC-smell",
+        "M2-U2-L5-VOC-taste"
+      ]
+    },
+    {
+      "id": "M2-U2-L6",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 6,
+      "outcomeIds": [
+        "M2-U2-L6-STR-what-can-you-taste-i-can-taste-an-apple-what-can-you",
+        "M2-U2-L6-STR-what-shape-can-you-see-a-rectangle-is-it-big-or-litt",
+        "M2-U2-L6-VOC-feel",
+        "M2-U2-L6-VOC-hear",
+        "M2-U2-L6-VOC-rectangle",
+        "M2-U2-L6-VOC-review-circle-square-big-little",
+        "M2-U2-L6-VOC-see",
+        "M2-U2-L6-VOC-smell",
+        "M2-U2-L6-VOC-taste"
+      ]
+    },
+    {
+      "id": "M2-U2-L7",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 7,
+      "outcomeIds": [
+        "M2-U2-L7-VOC-experiment-what-can-you-smell-skills-button-and-unbu"
+      ]
+    },
+    {
+      "id": "M2-U2-L8",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 8,
+      "outcomeIds": [
+        "M2-U2-L8-STR-what-letter-is-it-it-s-letter-ff-is-it-a-big-f-or-sm",
+        "M2-U2-L8-VOC-feet",
+        "M2-U2-L8-VOC-fingers",
+        "M2-U2-L8-VOC-game",
+        "M2-U2-L8-VOC-green",
+        "M2-U2-L8-VOC-letter-big-f",
+        "M2-U2-L8-VOC-letter-big-g",
+        "M2-U2-L8-VOC-letter-small-f",
+        "M2-U2-L8-VOC-letter-small-g",
+        "M2-U2-L8-VOC-sound-f",
+        "M2-U2-L8-VOC-sound-g"
+      ]
+    },
+    {
+      "id": "M2-U2-L9",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 9,
+      "outcomeIds": [
+        "M2-U2-L9-VOC-grammar-is-it-sweet-yes-no",
+        "M2-U2-L9-VOC-story-what-is-it"
+      ]
+    },
+    {
+      "id": "M2-U2-L10",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 10,
+      "outcomeIds": [
+        "M2-U2-L10-VOC-skills"
+      ]
+    },
+    {
+      "id": "M2-U2-L11",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 11,
+      "outcomeIds": [
+        "M2-U2-L11-STR-what-number-is-it-how-many-let-s-count-from-0-5-5-0",
+        "M2-U2-L11-VOC-numbers-0-5-count-backward-and-forward"
+      ]
+    },
+    {
+      "id": "M2-U2-L12",
+      "levelId": "M2",
+      "unit": 2,
+      "lesson": 12,
+      "outcomeIds": [
+        "M2-U2-L12-VOC-revision"
+      ]
+    },
+    {
+      "id": "M2-U3-L13",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 13,
+      "outcomeIds": [
+        "M2-U3-L13-STR-where-is-it-it-is-a-living-room-where-is-mom-mom-is",
+        "M2-U3-L13-VOC-bathroom",
+        "M2-U3-L13-VOC-bedroom",
+        "M2-U3-L13-VOC-house",
+        "M2-U3-L13-VOC-kitchen",
+        "M2-U3-L13-VOC-living-room"
+      ]
+    },
+    {
+      "id": "M2-U3-L14",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 14,
+      "outcomeIds": [
+        "M2-U3-L14-STR-what-do-you-like-to-do-i-like-to-dance",
+        "M2-U3-L14-VOC-play",
+        "M2-U3-L14-VOC-read",
+        "M2-U3-L14-VOC-swim"
+      ]
+    },
+    {
+      "id": "M2-U3-L15",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 15,
+      "outcomeIds": [
+        "M2-U3-L15-STR-how-tall-is-your-appartment",
+        "M2-U3-L15-STR-where-do-you-live-i-live-in-a-house",
+        "M2-U3-L15-VOC-appartment",
+        "M2-U3-L15-VOC-house",
+        "M2-U3-L15-VOC-math-measuring-house-and-appartment"
+      ]
+    },
+    {
+      "id": "M2-U3-L16",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 16,
+      "outcomeIds": [
+        "M2-U3-L16-STR-what-letter-is-it-it-s-letter-o-is-it-a-big-o-or-sma",
+        "M2-U3-L16-VOC-kangaroo",
+        "M2-U3-L16-VOC-kick",
+        "M2-U3-L16-VOC-letter-big-k",
+        "M2-U3-L16-VOC-letter-big-o",
+        "M2-U3-L16-VOC-letter-small-k",
+        "M2-U3-L16-VOC-letter-small-o",
+        "M2-U3-L16-VOC-octopus",
+        "M2-U3-L16-VOC-on",
+        "M2-U3-L16-VOC-sound-k",
+        "M2-U3-L16-VOC-sound-o"
+      ]
+    },
+    {
+      "id": "M2-U3-L17",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 17,
+      "outcomeIds": [
+        "M2-U3-L17-VOC-grammar-there-is-there-are",
+        "M2-U3-L17-VOC-story-our-families"
+      ]
+    },
+    {
+      "id": "M2-U3-L18",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 18,
+      "outcomeIds": [
+        "M2-U3-L18-VOC-skills"
+      ]
+    },
+    {
+      "id": "M2-U3-L19",
+      "levelId": "M2",
+      "unit": 3,
+      "lesson": 19,
+      "outcomeIds": [
+        "M2-U3-L19-VOC-revision"
+      ]
+    },
+    {
+      "id": "M2-U4-L20",
+      "levelId": "M2",
+      "unit": 4,
+      "lesson": 20,
+      "outcomeIds": [
+        "M2-U4-L20-STR-what-animal-is-it-it-s-a-an-what-animal-has-wings-a",
+        "M2-U4-L20-VOC-bat",
+        "M2-U4-L20-VOC-bee",
+        "M2-U4-L20-VOC-lizard",
+        "M2-U4-L20-VOC-mouse",
+        "M2-U4-L20-VOC-owl",
+        "M2-U4-L20-VOC-wings"
+      ]
+    }
+  ],
+  "weightModels": [
+    {
+      "sourceSheet": "M0 - OUTCOMES VÀ %",
+      "slots": [
+        {
+          "id": "new",
+          "name": "Flashcard - New lesson",
+          "sourceStreak": "Streak 1",
+          "weight": 0.1,
+          "description": "nghe, nhìn, và nhớ"
+        },
+        {
+          "id": "p1",
+          "name": "Practice 1",
+          "sourceStreak": "Streak 2",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi từ vựng"
+        },
+        {
+          "id": "p2",
+          "name": "Practice 2",
+          "sourceStreak": "Streak 3",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi từ vựng"
+        },
+        {
+          "id": "p3",
+          "name": "Practice 3",
+          "sourceStreak": "Streak 4",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi đoạn hội thoại"
+        },
+        {
+          "id": "p4",
+          "name": "Practice 4",
+          "sourceStreak": "Streak 5",
+          "weight": 0.1,
+          "description": "nghe và nhớ nội dung bài để chọn được đáp án đúng"
+        },
+        {
+          "id": "p5",
+          "name": "Practice 5",
+          "sourceStreak": "Streak 6",
+          "weight": 0.1,
+          "description": "nghe, nhớ, lặp lại, nói đúng nội dung yêu cầu"
+        },
+        {
+          "id": "review",
+          "name": "Review - Mixing",
+          "sourceStreak": "Streak 6",
+          "weight": 0.2,
+          "description": "tổng hợp các nội dung trong 1 bài Unit"
+        },
+        {
+          "id": "test",
+          "name": "Test",
+          "sourceStreak": "Streak 7",
+          "weight": 0.3,
+          "description": "đánh giá kết quả sau khi học online và trên lớp"
+        }
+      ]
+    },
+    {
+      "sourceSheet": "VOCAB M0 - OUTCOMES VÀ %",
+      "slots": [
+        {
+          "id": "new",
+          "name": "Flashcard - New lesson",
+          "sourceStreak": "Streak 1",
+          "weight": 0.1,
+          "description": "nghe, nhìn, và nhớ"
+        },
+        {
+          "id": "p1",
+          "name": "Practice 1",
+          "sourceStreak": "Streak 2",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi từ vựng"
+        },
+        {
+          "id": "p2",
+          "name": "Practice 2",
+          "sourceStreak": "Streak 3",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi từ vựng"
+        },
+        {
+          "id": "p3",
+          "name": "Practice 3",
+          "sourceStreak": "Streak 5",
+          "weight": 0.1,
+          "description": "nghe và nhớ nội dung bài để chọn được đáp án đúng"
+        },
+        {
+          "id": "p4",
+          "name": "Practice 4",
+          "sourceStreak": "Streak 6",
+          "weight": 0.1,
+          "description": "nghe, nhớ, lặp lại, nói đúng nội dung yêu cầu"
+        },
+        {
+          "id": "p5",
+          "name": "Practice 5",
+          "sourceStreak": "Streak 4",
+          "weight": 0.1,
+          "description": "nghe và kết nối đúng hình ảnh trong phạm vi đoạn hội thoại"
+        },
+        {
+          "id": "review",
+          "name": "Review - Mixing",
+          "sourceStreak": "Streak 6",
+          "weight": 0.2,
+          "description": "tổng hợp các nội dung trong 1 bài Unit"
+        },
+        {
+          "id": "test",
+          "name": "Test",
+          "sourceStreak": "Streak 7",
+          "weight": 0.3,
+          "description": "đánh giá kết quả sau khi học online và trên lớp"
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "sheet": "M0 - OUTCOMES VÀ %",
+      "code": "weight-total",
+      "message": "Weights total 1.10; no workbook mastery formula. Streak labels are preserved verbatim.",
+      "row": 3
+    },
+    {
+      "sheet": "VOCAB M0 - OUTCOMES VÀ %",
+      "code": "weight-total",
+      "message": "Weights total 1.10; no workbook mastery formula. Streak labels are preserved verbatim.",
+      "row": 3
+    },
+    {
+      "sheet": "Nhóm outcomes",
+      "code": "difficulty-capped",
+      "message": "P5: demo difficulty 3 retains original 4 stars.",
+      "row": 10
+    },
+    {
+      "sheet": "Nhóm outcomes",
+      "code": "difficulty-capped",
+      "message": "S4: demo difficulty 3 retains original 4 stars.",
+      "row": 15
+    },
+    {
+      "sheet": "Topic",
+      "code": "difficulty-capped",
+      "message": "Speaking 5 is a draft example; original five stars retained.",
+      "row": 22
+    },
+    {
+      "sheet": "Topic",
+      "code": "unlinked-template",
+      "message": "Body part has no confirmed level/skill group or answer key; examples are not assessable items."
+    },
+    {
+      "sheet": "VOCAB M0 - OUTCOMES VÀ %",
+      "code": "p5-semantic-conflict",
+      "message": "The overview describes listen-and-repeat/dialogue and the activity dictionary defines P5 as hotspot; do not treat these as equivalent."
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 19
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 20
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 21
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 22
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 27
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 28
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 29
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 30
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 31
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 48
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 49
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 50
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 51
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 52
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 56
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 57
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 58
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 59
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 63
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 64
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 65
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 66
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 67
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 68
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 69
+    },
+    {
+      "sheet": "M0",
+      "code": "topic-conflict",
+      "message": "Kept people-family; alternate topic people for same outcome.",
+      "row": 77
+    },
+    {
+      "sheet": "M0",
+      "code": "topic-conflict",
+      "message": "Kept people-family; alternate topic people for same outcome.",
+      "row": 78
+    },
+    {
+      "sheet": "M0",
+      "code": "topic-conflict",
+      "message": "Kept people-family; alternate topic people for same outcome.",
+      "row": 79
+    },
+    {
+      "sheet": "M0",
+      "code": "topic-conflict",
+      "message": "Kept people-family; alternate topic people for same outcome.",
+      "row": 80
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 87
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 88
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 89
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 100
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 101
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 102
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 103
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 104
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 105
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 106
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 107
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 112
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 113
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 114
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 115
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 116
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 117
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 118
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 119
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 120
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 121
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 122
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 123
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 124
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 125
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 126
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 144
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 145
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 152
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 153
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 154
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 155
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 156
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 157
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 158
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 159
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 160
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 161
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 162
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 163
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 164
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 165
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 166
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 167
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 168
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 169
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 170
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 171
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 172
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 173
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 174
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 175
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 179
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 181
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 182
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 183
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 184
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 185
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 186
+    },
+    {
+      "sheet": "M0",
+      "code": "other-level",
+      "message": "Explicit M1 in M0 plan; not reassigned.",
+      "row": 187
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 188
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 189
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 190
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 191
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 192
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 193
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 194
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 195
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 196
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 197
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 198
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 204
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 205
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 206
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 214
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 215
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 216
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 217
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 218
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 219
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 221
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 222
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 223
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 224
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 225
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 226
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 227
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 228
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 229
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 230
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 231
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 232
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 233
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 234
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 235
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 236
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 237
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 238
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 240
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 241
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 242
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 243
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 244
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 245
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 246
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 247
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 248
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 249
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 250
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 251
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 252
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 253
+    },
+    {
+      "sheet": "M0",
+      "code": "missing-context",
+      "message": "Cannot identify an unambiguous unit, day and knowledge category.",
+      "row": 254
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 269
+    },
+    {
+      "sheet": "M0",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 270
+    },
+    {
+      "sheet": "M1",
+      "code": "suspect-topic",
+      "message": "Boat is tagged Body Part; retained content without that tag.",
+      "row": 28
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 37
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 38
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 39
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 40
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 41
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 47
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 48
+    },
+    {
+      "sheet": "M1",
+      "code": "difficulty-capped",
+      "message": "Demo difficulty 3 retains original 4 stars.",
+      "row": 49
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 65
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 66
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 67
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 68
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 69
+    },
+    {
+      "sheet": "M1",
+      "code": "other-level",
+      "message": "Explicit M2 in M1 plan; not reassigned.",
+      "row": 75
+    },
+    {
+      "sheet": "M1",
+      "code": "difficulty-capped",
+      "message": "Demo difficulty 3 retains original 4 stars.",
+      "row": 79
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 82
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 83
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 87
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 88
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 89
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 90
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 91
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 92
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 93
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 94
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 96
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 97
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 99
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 100
+    },
+    {
+      "sheet": "M1",
+      "code": "undefined-activity",
+      "message": "No supported activity definition for 'memory/practice 6'.",
+      "row": 110
+    },
+    {
+      "sheet": "M1",
+      "code": "undefined-activity",
+      "message": "No supported activity definition for 'memory/practice 7'.",
+      "row": 115
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 116
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 117
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 118
+    },
+    {
+      "sheet": "M1",
+      "code": "no-assessable-text",
+      "message": "Missing content or review scope placeholder, not an outcome.",
+      "row": 119
+    },
+    {
+      "sheet": "List từ vựng-M0",
+      "code": "auxiliary-list",
+      "message": "Not merged into the detailed M0 plan; contains scope, variants and later units."
+    },
+    {
+      "sheet": "List từ vựng - M1",
+      "code": "auxiliary-list",
+      "message": "Not merged: Unit 2 starts Day 1 here versus Day 2 in M1; M2/M3 columns are empty."
+    },
+    {
+      "sheet": "List từ vựng - M2",
+      "code": "catalog-only",
+      "message": "Vocabulary/structure content only (no activity, difficulty, or rubric)."
+    },
+    {
+      "sheet": "List từ vựng - M2",
+      "code": "unlabelled-extra-column",
+      "message": "Unheaded extra cell excluded.",
+      "row": 21
+    },
+    {
+      "sheet": "List từ vựng - M2",
+      "code": "repeated-day-anchor",
+      "message": "Repeated day anchor kept in the same lesson; not split without evidence.",
+      "row": 31
+    },
+    {
+      "sheet": "List từ vựng - M3",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    },
+    {
+      "sheet": "MID TERM M0",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    },
+    {
+      "sheet": "ANTON",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    },
+    {
+      "sheet": "BLOOM",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    },
+    {
+      "sheet": "GSE",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    },
+    {
+      "sheet": "Trang tính11",
+      "code": "not-imported",
+      "message": "Reference, prototype, or empty sheet; not a versioned curriculum source."
+    }
+  ]
+}

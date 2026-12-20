@@ -1,7 +1,7 @@
 export type Skill = 'Nghe' | 'Nói' | 'Đọc' | 'Viết';
 export type Student = { id: string; name: string; initials: string; color: string; attendance: number; lessons: number; baseXp: number; skills: number[] };
-export type Outcome = { id: string; title: string; skill: Skill; topic: string; level: string; unit: string; prompt: string; source: string };
-export type Assessment = { id: string; studentId: string; outcomeId: string; session: string; ratings: number[]; score: number; evidence: string; createdAt: string; supersedes?: string };
+export type Outcome = { id: string; title: string; skill: Skill; topic: string; level: string; unit: string; prompt: string; source: string; instrumentId: string; requiredLesson: string; mode: 'objective'|'teacherRubric'; items: {id:string; choices:string[]; correct:string; prompt:string}[]; minCorrect: number };
+export type Assessment = { id: string; studentId: string; outcomeId: string; session: string; ratings: number[]; score: number; evidence: string; createdAt: string; supersedes?: string; responses?:string[]; formId?:'A'|'B'; instrumentVersion?:number; conditionPolicyVersion?:number };
 export type Award = { id: string; studentId: string; badgeId: string; reason: string; xp: number; createdAt: string; revokedAt?: string; revokeReason?: string };
 export type Activity = { id: string; studentId: string; title: string; detail: string; createdAt: string };
 export type State = { version: 1; assessments: Assessment[]; awards: Award[]; activity: Activity[] };
@@ -17,17 +17,14 @@ export const students: Student[] = [
  {id:'stu-08',name:'Hoàng Hà My',initials:'HM',color:'#e7def2',attendance:8,lessons:6,baseXp:380,skills:[88,90,84,82]},
 ];
 export const outcomes: Outcome[] = [
- {id:'M0-U2-L',title:'Nhận biết các bộ phận cơ thể',skill:'Nghe',topic:'Body parts',level:'M0',unit:'2',prompt:'Nghe và chỉ đúng eyes, ears, nose, mouth trong 4 lựa chọn. Đổi vị trí hình qua mỗi lượt.',source:'M0 · các dòng chủ đề Body parts'},
- {id:'M0-U2-S',title:'Giới thiệu bản thân bằng câu đơn',skill:'Nói',topic:'About me',level:'M0',unit:'2',prompt:'Quan sát tranh và nói “I’m a boy / girl”. Thực hiện không nhắc mẫu, sau đó trả lời với tranh mới.',source:'Trang tính11 · dòng 4, 7–8'},
- {id:'M0-U3-R',title:'Đọc và nhận biết màu sắc',skill:'Đọc',topic:'Colors & shapes',level:'M0',unit:'3',prompt:'Ghép từ red, blue với hình tương ứng; đổi thứ tự và kiểm tra lại bằng hình mới.',source:'List từ vựng-M0 · dòng 11–13'},
- {id:'M1-U1-W',title:'Viết từ vựng đồ dùng học tập',skill:'Viết',topic:'School things',level:'M1',unit:'1',prompt:'Quan sát hình pencil, book, chair và viết từ. Tiêu chí viết là đề xuất demo, chưa được học thuật phê duyệt.',source:'M1 · dòng 3–7; instrument đề xuất'},
- {id:'M1-U2-S',title:'Hỏi và trả lời về đồ chơi',skill:'Nói',topic:'My toys',level:'M1',unit:'2',prompt:'Đóng vai hỏi “What is this?” và đáp “This is my car / boat / bus” với đồ vật hoặc tranh mới.',source:'List từ vựng - M1 · dòng 3–8'},
- {id:'M2-U1-S',title:'Mô tả đồ dùng với màu sắc',skill:'Nói',topic:'School things',level:'M2',unit:'1',prompt:'Giới thiệu ba đồ dùng: This is my backpack. It’s orange. Chuyển ngữ cảnh sang đồ dùng thật.',source:'List từ vựng - M2 · dòng 3–15'},
+ {id:'M0-U2-L',instrumentId:'M0-body-parts-listening-v1',title:'Nghe và nhận diện bộ phận cơ thể',skill:'Nghe',topic:'Body parts',level:'M0',unit:'2',requiredLesson:'M0-U2-L2',mode:'objective',minCorrect:3,items:['ears','eyes','mouth','nose'].map(id=>({id,choices:['ears','eyes','mouth','nose'],correct:id,prompt:`Giáo viên đọc “${id}”; học sinh chọn ảnh tương ứng.`})),prompt:'Phát từng từ, không hiện chữ; học sinh chọn ảnh. Giáo viên nhập lại lựa chọn quan sát được. Dùng ảnh hoặc bố cục mới ở lần sau.',source:'M0 · dòng 15–18, 23–26'},
+ {id:'M0-U2-S',instrumentId:'M1-school-objects-speaking-v1',title:'Nói mẫu câu về đồ dùng học tập',skill:'Nói',topic:'School objects',level:'M1',unit:'1',requiredLesson:'M1-U1-L1',mode:'teacherRubric',minCorrect:0,items:[],prompt:'Cho xem pencil, book, chair và hỏi “What is it?”. Không đọc mẫu. Quan sát em nói “It is a …”. Đổi đồ vật hoặc hình ở lần sau.',source:'M1 · các dòng It is a pencil / book / chair'},
+ {id:'M0-U3-R',instrumentId:'M1-letter-t-phonics-v1',title:'Nhận diện T/t và ghép âm /t/',skill:'Đọc',topic:'Phonics',level:'M1',unit:'2',requiredLesson:'M1-U2-L4',mode:'objective',minCorrect:3,items:[{id:'uppercase',choices:['T','t'],correct:'T',prompt:'Chọn chữ T in hoa.'},{id:'lowercase',choices:['T','t'],correct:'t',prompt:'Chọn chữ t thường.'},{id:'sound',choices:['t','b','c'],correct:'t',prompt:'Nghe “turtle” và chọn chữ đầu.'}],prompt:'Chọn chữ theo chỉ dẫn hoặc sau khi nghe âm. Không tính khả năng thuộc vị trí đáp án. Cần trả lời đúng cả 3 mục.',source:'M1 · Letter T, Big T, Small t, sound /t/'},
 ];
 export const criteria = [
- {name:'Độ chính xác',weight:40,descriptors:['Chưa thực hiện được','Đúng khi có gợi ý','Đúng độc lập phần lớn','Đúng ổn định, độc lập']},
- {name:'Mức độ độc lập',weight:35,descriptors:['Cần làm mẫu toàn bộ','Cần hỗ trợ thường xuyên','Chỉ cần nhắc rất ít','Chủ động, không hỗ trợ']},
- {name:'Vận dụng ngữ cảnh mới',weight:25,descriptors:['Chưa chuyển ngữ cảnh','Làm được với gợi ý','Làm được tình huống tương tự','Linh hoạt với tình huống mới']},
+ {name:'Đúng nghĩa',weight:40,descriptors:['Chưa gọi đúng đồ vật','Đúng khi có gợi ý','Gọi đúng đồ vật độc lập','Đúng với đồ vật hoặc ảnh mới']},
+ {name:'Dùng mẫu câu đích',weight:35,descriptors:['Chưa nói được câu','Nói theo mẫu có hỗ trợ','Dùng It is a… độc lập','Linh hoạt với đồ vật mới']},
+ {name:'Nói dễ hiểu',weight:25,descriptors:['Chưa hiểu được từ khóa','Hiểu khi có hỗ trợ','Hiểu từ khóa và câu','Rõ ràng trong tình huống mới']},
 ];
 export const badges = [
  {id:'first',name:'Bước đầu tỏa sáng',description:'Có đánh giá hợp lệ đầu tiên.',category:'Học tập',xp:25,color:'peach',icon:'sparkles',rule:'first' as const},
@@ -42,15 +39,22 @@ export function score(ratings: number[]): number {
  return Math.round(ratings.reduce((s,r,i)=>s+r/4*criteria[i].weight,0));
 }
 export function canAssess(student: Student) { return student.attendance >= 3 && student.lessons >= 3; }
+export function completedLessons(student: Student) { return student.lessons>=3?['M0-U2-L2','M1-U1-L1','M1-U2-L4']:['M0-U2-L1']; }
+export function attemptPassed(record: Assessment) {
+ const o=outcomes.find(o=>o.id===record.outcomeId);
+ if(!o)return false;
+ return o.mode==='objective'?record.responses?.length===o.items.length&&record.responses.filter((a,i)=>a===o.items[i].correct).length>=o.minCorrect:record.ratings.length===3&&record.ratings.every(x=>x>=3);
+}
 export function effectiveRecords(state: State, studentId: string, outcomeId?: string) {
  const superseded = new Set(state.assessments.map(r=>r.supersedes).filter(Boolean));
  return state.assessments.filter(r=>r.studentId===studentId && (!outcomeId||r.outcomeId===outcomeId) && !superseded.has(r.id));
 }
 export function mastery(state: State, studentId: string, outcomeId: string) {
  const records=effectiveRecords(state,studentId,outcomeId);
- const passed=records.filter(r=>r.score>=75 && r.ratings.every(x=>x>=3));
+ const passed=records.filter(attemptPassed);
  const sessions=new Set(passed.map(r=>r.session));
- return {records,passed:sessions.size,secure:sessions.size>=2,latest:records.at(-1)?.score};
+ const forms=new Set(passed.map(r=>r.formId));
+ return {records,passed:sessions.size,secure:sessions.size>=2&&forms.has('A')&&forms.has('B'),latest:records.at(-1)?.score};
 }
 export function skillScores(state: State, student: Student) {
  return (['Nghe','Nói','Đọc','Viết'] as Skill[]).map((skill,i)=> {
@@ -68,11 +72,18 @@ export function saveAssessment(state: State, input: Omit<Assessment,'score'|'cre
  const student=students.find(s=>s.id===input.studentId);
  if (!student||!canAssess(student)) throw new Error('Chưa đủ điều kiện: cần tối thiểu 3 buổi có mặt và 3 bài đã học.');
  if (!outcomes.some(o=>o.id===input.outcomeId)||!input.session||input.evidence.trim().length<8) throw new Error('Cần outcome, buổi đánh giá và mô tả bằng chứng ít nhất 8 ký tự.');
+ const instrument=outcomes.find(o=>o.id===input.outcomeId)!;
+ if(!completedLessons(student).includes(instrument.requiredLesson))throw new Error('Chưa hoàn thành bài học tiên quyết.');
+ if(!/^2026-\d{2}-\d{2}$/.test(input.session)||!['A','B'].includes(input.formId||''))throw new Error('Cần ngày đánh giá hợp lệ trong năm demo 2026 và phiên bản đề A/B.');
+ const parsedDate=new Date(input.session+'T00:00:00Z');
+ if(Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==input.session)throw new Error('Ngày đánh giá không hợp lệ.');
+ if(instrument.mode==='objective'&&(input.responses?.length!==instrument.items.length||input.responses.some((r,i)=>!instrument.items[i].choices.includes(r))))throw new Error('Vui lòng nhập đủ lựa chọn học sinh đã thực hiện.');
  if (state.assessments.some(r=>r.id===input.id)) return state;
  const previous=effectiveRecords(state,input.studentId,input.outcomeId).find(r=>r.session===input.session);
  if (previous && input.supersedes!==previous.id) throw new Error('Buổi này đã có đánh giá. Chọn buổi khác hoặc tạo bản điều chỉnh.');
  if (input.supersedes && input.supersedes!==previous?.id) throw new Error('Bản ghi thay thế không hợp lệ.');
- const record={...input,score:score(input.ratings),createdAt:new Date().toISOString()};
+ const value=instrument.mode==='objective'?Math.round(input.responses!.filter((r,i)=>r===instrument.items[i].correct).length/instrument.items.length*100):score(input.ratings);
+ const record={...input,score:value,instrumentVersion:1,conditionPolicyVersion:1,createdAt:new Date().toISOString()};
  return {...state,assessments:[...state.assessments,record],activity:[{id:input.id,studentId:student.id,title:'Ghi nhận đánh giá',detail:`${outcomes.find(o=>o.id===input.outcomeId)?.title} · ${record.score}% · ${input.session}`,createdAt:record.createdAt},...state.activity]};
 }
 export function grantBadge(state: State, studentId: string, badgeId: string, reason: string, id: string): State {
