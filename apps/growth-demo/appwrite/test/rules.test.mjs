@@ -6,7 +6,7 @@ const criteria = [{ weight: 40, sort: 0 }, { weight: 35, sort: 1 }, { weight: 25
 const ctx = (existing = [], student = { $id: 'stu-01', classId: 'demo-a1', attendance: 8, lessons: 6 }) => ({
   student, outcome: { code: 'M0-U2-S', status: 'active' }, instrument: { code: 'demo-3c', version: 1, status: 'active' }, criteria, rules: [], existing,
 });
-const input = { id: 'a1', session: 'Buổi 07', ratings: [3, 3, 3], evidence: 'Nói độc lập với tranh mới' };
+const input = { id: 'a1', session: '2026-12-15', formId: 'A', ratings: [3, 3, 3], evidence: 'Nói độc lập với tranh mới' };
 
 test('weighted score matches demo rounding', () => {
   assert.equal(weightedScore([3, 3, 3], criteria), 75);
@@ -34,10 +34,11 @@ test('replay is idempotent, same session needs supersession', () => {
 
 test('condition state needs two distinct passing sessions', () => {
   const student = { attendance: 8, lessons: 6 };
-  const r = (id, session, ratings, score) => ({ $id: id, session, ratings, score, status: 'valid' });
+  const r = (id, session, ratings, score, formId = 'A') => ({ $id: id, session, ratings, score, formId, status: 'valid' });
   assert.equal(conditionState(student, [], []).state, 'ready');
-  assert.equal(conditionState(student, [r('1', 'B5', [3, 3, 3], 75), r('2', 'B5x', [2, 3, 3], 65)], []).state, 'assessed');
-  assert.equal(conditionState(student, [r('1', 'B5', [3, 3, 3], 75), r('2', 'B6', [4, 3, 3], 85)], []).state, 'achieved');
+  assert.equal(conditionState(student, [r('1', 'B5', [3, 3, 3], 75), r('2', 'B5x', [2, 3, 3], 65, 'B')], []).state, 'assessed');
+  assert.equal(conditionState(student, [r('1', 'B5', [3, 3, 3], 75), r('2', 'B6', [4, 3, 3], 85)], []).state, 'assessed');
+  assert.equal(conditionState(student, [r('1', 'B5', [3, 3, 3], 75), r('2', 'B6', [4, 3, 3], 85, 'B')], []).state, 'achieved');
   assert.equal(conditionState({ attendance: 2, lessons: 2 }, [], []).state, 'not_eligible');
 });
 
@@ -56,4 +57,18 @@ test('row ids stay valid and stable', async () => {
   assert.ok(long.length <= 36 && /^[a-zA-Z0-9._-]+$/.test(long));
   assert.equal(long, rowId('M1-U2-L4-PHO-sound-of-letter-t-t-and-more'));
   assert.notEqual(rowId('M0-U2-S'), rowId('M0_U2_S'));
+});
+
+test('objective instruments score responses, not ratings', () => {
+  const items = ['ears', 'eyes', 'mouth', 'nose'].map(id => ({ id, choices: ['ears', 'eyes', 'mouth', 'nose'], correct: id }));
+  const c = { ...ctx(), outcome: { code: 'M0-U2-L', status: 'active' }, instrument: { code: 'listen', version: 1, status: 'active', mode: 'objective', itemsJson: JSON.stringify(items) }, criteria: [] };
+  const base = { id: 'o1', session: '2026-12-15', formId: 'A', ratings: [], evidence: 'Chọn ảnh theo âm nghe được', outcomeId: 'M0-U2-L' };
+  const row = validateAssessment({ ...base, responses: ['ears', 'eyes', 'nose', 'nose'] }, c);
+  assert.deepEqual([row.correctCount, row.score, row.ratings.length], [3, 75, 0]);
+  assert.throws(() => validateAssessment({ ...base, responses: ['ears'] }, c), e => e.code === 'responses_invalid');
+  assert.throws(() => validateAssessment({ ...base, session: '2026-02-30', responses: items.map(i => i.id) }, c), e => e.code === 'session_invalid');
+  const rules = [{ phase: 'attempt', kind: 'min_correct', params: '{"min":3}' }];
+  const rec = (id, session, formId, correctCount) => ({ $id: id, session, formId, correctCount, responses: ['x', 'x', 'x', 'x'], ratings: [], score: correctCount * 25, status: 'valid' });
+  assert.equal(conditionState({ attendance: 8, lessons: 6 }, [rec('1', 'd1', 'A', 3), rec('2', 'd2', 'B', 4)], rules).state, 'achieved');
+  assert.equal(conditionState({ attendance: 8, lessons: 6 }, [rec('1', 'd1', 'A', 3), rec('2', 'd2', 'B', 2)], rules).state, 'assessed');
 });

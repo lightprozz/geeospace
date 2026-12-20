@@ -81,11 +81,15 @@ async function seed() {
   for (const o of catalog.outcomes) {
     await upsert('learning', 'outcomes', safeId(o.id), { code: o.id, kind: 'curriculum', levelId: o.levelId, unit: o.unit, lesson: o.lesson, skill: o.skillId, topic: o.topicId, title: o.text.slice(0, 255), source: 'OutcomeList.xlsx', activityIds: o.activityIds ?? [], difficulty: o.difficulty, status: 'active', sort: sort++ });
   }
-  const instrument = 'demo-3-criteria';
-  await upsert('learning', 'assessment_instruments', `${instrument}-v1`, { code: instrument, version: 1, nameVi: 'Rubric 3 tiêu chí (đề xuất demo)', nameEn: '3-criteria rubric (demo proposal)', outcomeCodes: outcomes.map(o => o.id), mode: 'teacherRubric', scoring: 'weighted_pct', status: 'active' });
-  for (const [i, c] of criteria.entries()) await upsert('learning', 'instrument_criteria', `${instrument}-c${i}`, { instrumentCode: instrument, code: `c${i}`, nameVi: c.name, weight: c.weight, descriptorsVi: c.descriptors, sort: i });
-  const rules = [['eligibility', 'min_attendance', { min: 3 }], ['eligibility', 'min_lessons', { min: 3 }], ['eligibility', 'assessor_role', { team: 'class-teachers' }], ['attempt', 'evidence_min_chars', { min: 8 }], ['attempt', 'min_score_pct', { min: 75 }], ['attempt', 'min_level_all_criteria', { min: 3 }], ['achievement', 'min_passing_sessions', { min: 2, distinctBy: 'session' }]];
-  for (const [i, [phase, kind, params]] of rules.entries()) await upsert('learning', 'condition_rules', `${instrument}-r${i}`, { instrumentCode: instrument, phase, kind, params: JSON.stringify(params), sort: i });
+  // One versioned instrument per assessable outcome, mirroring lib/model.ts (objective items or 3-criteria rubric).
+  for (const o of outcomes) {
+    const code = o.instrumentId, objective = o.mode === 'objective';
+    await upsert('learning', 'assessment_instruments', safeId(`${code}-v1`), { code, version: 1, nameVi: o.title, levelId: o.level, outcomeCodes: [o.id], mode: o.mode, scoring: objective ? 'objective_count' : 'weighted_pct', itemsJson: objective ? JSON.stringify(o.items) : null, presentationVi: o.prompt, status: 'active' });
+    if (!objective) for (const [i, c] of criteria.entries()) await upsert('learning', 'instrument_criteria', safeId(`${code}-c${i}`), { instrumentCode: code, code: `c${i}`, nameVi: c.name, weight: c.weight, descriptorsVi: c.descriptors, sort: i });
+    const attempt = objective ? [['attempt', 'min_correct', { min: o.minCorrect, of: o.items.length }]] : [['attempt', 'min_score_pct', { min: 75 }], ['attempt', 'min_level_all_criteria', { min: 3 }]];
+    const rules = [['eligibility', 'min_attendance', { min: 3 }], ['eligibility', 'min_lessons', { min: 3 }], ['eligibility', 'after_lesson', { lessonId: o.requiredLesson }], ['eligibility', 'assessor_role', { team: 'class-teachers' }], ['attempt', 'evidence_min_chars', { min: 8 }], ...attempt, ['achievement', 'min_passing_sessions', { min: 2, distinctBy: 'session' }], ['achievement', 'distinct_forms', { forms: ['A', 'B'] }]];
+    for (const [i, [phase, kind, params]] of rules.entries()) await upsert('learning', 'condition_rules', safeId(`${code}-r${i}`), { instrumentCode: code, phase, kind, params: JSON.stringify(params), sort: i });
+  }
 
   for (const [i, b] of badges.entries()) await upsert('achievements', 'badges', b.id, { code: b.id, name: b.name, description: b.description, category: b.category, xpReward: b.xp, color: b.color, iconKey: b.icon, rule: b.rule, rarity: b.xp >= 80 ? 'rare' : 'common', status: 'published', sortOrder: i });
   for (const [level, xpRequired, rankKey, rankNameVi] of [[1, 0, 'seed', 'Mầm'], [2, 150, 'sprout', 'Chồi'], [3, 300, 'leaf', 'Lá'], [4, 450, 'blossom', 'Hoa'], [5, 600, 'star', 'Ngôi sao']]) {

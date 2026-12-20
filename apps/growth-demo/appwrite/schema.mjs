@@ -39,7 +39,7 @@ export const databases = [
       ], indexes: [idx('instrument_code_u', ['instrumentCode', 'code'], 'unique')] },
       { id: 'condition_rules', ...CATALOG, columns: [
         s('instrumentCode', 80, { required: true }), e('phase', ['eligibility', 'attempt', 'achievement'], { required: true }),
-        e('kind', ['min_attendance', 'min_lessons', 'after_lesson', 'assessor_role', 'min_score_pct', 'min_level_all_criteria', 'min_correct', 'min_passing_sessions', 'evidence_min_chars'], { required: true }),
+        e('kind', ['min_attendance', 'min_lessons', 'after_lesson', 'assessor_role', 'min_score_pct', 'min_level_all_criteria', 'min_correct', 'min_passing_sessions', 'distinct_forms', 'evidence_min_chars'], { required: true }),
         s('params', 1000, { required: true }), i('sort'),
       ], indexes: [idx('instrument', ['instrumentCode'])] },
       { id: 'assessment_records', ...LEDGER, columns: [
@@ -47,6 +47,7 @@ export const databases = [
         i('instrumentVersion', { required: true }), s('session', 40, { required: true }), i('ratings', { array: true }), i('score', { required: true }),
         s('evidence', 2000, { required: true }), e('status', ['valid', 'superseded', 'rejected'], { required: true }), s('supersedesId', 36), s('assessedBy', 36, { required: true }),
         d('assessedAt', { required: true }), s('idempotencyKey', 64, { required: true }),
+        s('responses', 40, { array: true }), e('formId', ['A', 'B']), i('correctCount'), i('conditionPolicyVersion'),
       ], indexes: [idx('idem_u', ['idempotencyKey'], 'unique'), idx('student_outcome', ['studentId', 'outcomeCode']), idx('class', ['classId'])] },
       { id: 'condition_states', ...LEDGER, columns: [
         s('studentId', 36, { required: true }), s('outcomeCode', 80, { required: true }), s('instrumentCode', 80, { required: true }),

@@ -22,13 +22,17 @@ export function appwriteConfig(): AppwriteConfig | null {
   return { endpoint, projectId, gatewayUrl, write: gatewayUrl ? 'gateway' : 'function', functionId: process.env.NEXT_PUBLIC_GROWTH_FUNCTION_ID || 'growth-api' };
 }
 
-type AssessmentRow = Models.Row & { studentId: string; outcomeCode: string; session: string; ratings: number[]; score: number; evidence: string; assessedAt: string; supersedesId: string | null; status: string };
+type AssessmentRow = Models.Row & { studentId: string; outcomeCode: string; session: string; ratings: number[]; score: number; evidence: string; assessedAt: string; supersedesId: string | null; status: string; responses?: string[]; formId?: 'A' | 'B' | null; instrumentVersion?: number; conditionPolicyVersion?: number | null };
 type AwardRow = Models.Row & { studentId: string; badgeCode: string; reason: string; xp: number; revokedAt: string | null; revokeReason: string | null };
 type AuditRow = Models.Row & { studentId: string | null; title: string; detail: string | null };
 
 export const toAssessment = (r: AssessmentRow): Assessment => ({
   id: r.$id, studentId: r.studentId, outcomeId: r.outcomeCode, session: r.session, ratings: r.ratings, score: r.score, evidence: r.evidence, createdAt: r.assessedAt,
   ...(r.supersedesId ? { supersedes: r.supersedesId } : {}),
+  ...(r.responses?.length ? { responses: r.responses } : {}),
+  ...(r.formId ? { formId: r.formId } : {}),
+  ...(r.instrumentVersion ? { instrumentVersion: r.instrumentVersion } : {}),
+  ...(r.conditionPolicyVersion ? { conditionPolicyVersion: r.conditionPolicyVersion } : {}),
 });
 export const toAward = (r: AwardRow): Award => ({
   id: r.$id, studentId: r.studentId, badgeId: r.badgeCode, reason: r.reason, xp: r.xp, createdAt: r.$createdAt,
