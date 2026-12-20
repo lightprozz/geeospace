@@ -9,6 +9,7 @@ import type { BadgeSignal, BadgeStatus, BadgeStore, CatalogOutcome } from '../..
 import { syncRemoteAwards } from '../../lib/remote-badges';
 import type { RemoteBadgeActions } from '../../lib/remote-badges';
 import type { ManualAward } from '../../lib/badges';
+import { RARITY_FRAMES } from '../../lib/design-tokens';
 import { BadgeMedal, RankMedal } from './medals';
 import './badges.css';
 
@@ -110,7 +111,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
     <div className="gb-xp"><div className="gb-xp-top"><b>{xp} XP</b><small>{lv.next === undefined ? 'Đã đạt cấp tối đa' : `còn ${lv.toNext} XP lên cấp ${lv.level + 1}`}</small></div><div className="gb-bar"><span style={{ width: `${lv.progress}%` }}/></div></div>
     <div className="gb-stats"><div><b>{mastered.length}</b><small>Outcome làm chủ</small></div><div><b>{unlocked.length}<i>/{available.length}</i></b><small>Huy hiệu</small></div><div><b>{available.length ? Math.round(unlocked.length / available.length * 100) : 0}%</b><small>Bộ sưu tập</small></div></div>
    </div>
-   <div className="gb-journey"><h3>Hành trình hạng của riêng em</h3><p className="gb-journey-note">Hạng đo tiến bộ của chính em theo XP, không xếp hạng hay so sánh với bạn cùng lớp.</p><ol>{ranks.map(r => { const reached = lv.level >= r.from; const current = lv.rank.key === r.key; return <li key={r.key} className={`${reached ? 'reached' : ''} ${current ? 'current' : ''}`}><RankMedal rank={r} size={current ? 46 : 36} dim={!reached}/><span>{r.name}<small>Cấp {r.from}–{r.to}</small></span>{current && <em>Bạn ở đây</em>}</li>; })}</ol></div>
+   <div className="gb-journey"><h3>Hành trình hạng của riêng em</h3><p className="gb-journey-note">Hạng đo tiến bộ của chính em theo XP, không xếp hạng hay so sánh với bạn cùng lớp. Hai chấm là hai cấp trong mỗi hạng.</p><ol>{ranks.map((r, i) => { const reached = lv.level >= r.from; const current = lv.rank.key === r.key; return <li key={r.key} className={`${reached ? 'reached' : ''} ${current ? 'current' : ''}`}><RankMedal rank={r} size={36 + i * 4} level={current ? lv.level : reached ? r.to : undefined} dim={!reached}/><span>{r.name}<small>Cấp {r.from}–{r.to}</small></span>{current && <em>Bạn ở đây</em>}</li>; })}</ol></div>
    <div className="gb-how"><Sparkles size={15}/><p><span className="gb-mode">{modeLabel}</span>XP chỉ đến từ <b>outcome làm chủ</b> (+{XP_PER_MASTERY}) và <b>huy hiệu</b>. Không ảnh hưởng điểm năng lực.</p></div>
   </aside>
   <div className="gb-main">
@@ -120,9 +121,10 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
     <div className="gb-grid">{statuses.filter(s => s.badge.category === cat).map(s => {
      const fresh = s.unlocked && s.unlockedAt && now - new Date(s.unlockedAt).getTime() < NEW_MS;
      const secret = s.badge.hidden && !s.unlocked;
-     return <button key={s.badge.id} className={`gb-card ${s.unlocked ? 'unlocked' : 'locked'} ${s.available ? '' : 'unavailable'}`} onClick={() => openDetail(s.badge.id)}>
+     const label = secret ? `Huy hiệu bí ẩn, ${RARITY_LABEL[s.badge.rarity]}, chưa mở` : `${s.badge.name}, ${RARITY_LABEL[s.badge.rarity]}, ${!s.available ? 'chưa có outcome trong chương trình' : s.unlocked ? `đã mở${s.maxTier > 1 ? ` cấp ${s.tier}/${s.maxTier}` : ''}` : s.current > 0 ? `đang tiến ${s.current}/${s.target}` : 'chưa mở'}`;
+     return <button key={s.badge.id} aria-label={label} className={`gb-card ${s.unlocked ? 'unlocked' : 'locked'} ${s.available ? '' : 'unavailable'}`} onClick={() => openDetail(s.badge.id)}>
       {fresh && <span className="gb-new">Mới</span>}
-      <span className={`gb-rarity ${s.badge.rarity}`}>{RARITY_LABEL[s.badge.rarity]}</span>
+      <span className="gb-card-meta"><span className={`gb-rarity ${s.badge.rarity}`} style={{ color: RARITY_FRAMES[s.badge.rarity].label }}>{RARITY_LABEL[s.badge.rarity]}</span>{!secret && <span className="gb-card-xp">+{s.badge.xp} XP{s.maxTier > 1 ? ' / cấp' : ''}</span>}</span>
       <BadgeMedal badge={s.badge} locked={!s.unlocked} tier={s.tier} size={78}/>
       <strong>{secret ? 'Huy hiệu bí ẩn' : s.badge.name}</strong>
       <small>{secret ? 'Tiếp tục khám phá để hé lộ.' : s.badge.description}</small>
@@ -139,7 +141,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
 
   <Modal open={!!open} onOpenChange={v => { if (!v && !pending) setDetail(null); }} title={open ? (open.badge.hidden && !open.unlocked ? 'Huy hiệu bí ẩn' : open.badge.name) : ''} description={open ? (secretOpen ? `${RARITY_LABEL[open.badge.rarity]} · Bí ẩn` : `${RARITY_LABEL[open.badge.rarity]} · ${open.badge.category} · +${open.badge.xp} XP${open.maxTier > 1 ? ' mỗi cấp' : ''}`) : undefined}>
    {open && <div className="gb-detail" aria-busy={pending}>
-    <BadgeMedal badge={open.badge} locked={!open.unlocked} tier={open.tier} size={110}/>
+    <BadgeMedal badge={open.badge} locked={!open.unlocked} tier={open.tier} size={128}/>
     <p>{open.badge.hidden && !open.unlocked ? 'Điều kiện sẽ hé lộ khi em tiến gần hơn.' : open.badge.description}</p>
     {secretOpen ? <div className="gb-rule"><LockKeyhole size={15}/><span>Huy hiệu này là bất ngờ. Cứ tiếp tục học, em sẽ biết khi nhận được.</span></div> : open.badge.rule.kind !== 'manual' ? <>
      <div className="gb-rule"><LockKeyhole size={15}/><span>Tự động mở khi em <b>làm chủ</b> một mục tiêu học tập: đạt ở 2 buổi đánh giá khác ngày, có bài làm làm bằng chứng. Điểm một bài lẻ không được tính, và thầy cô không trao tay huy hiệu này.</span></div>

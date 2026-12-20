@@ -1,3 +1,4 @@
+import type { BadgeTone, RankTone } from './design-tokens';
 export type BadgeSkill = 'listening' | 'speaking' | 'reading' | 'writing' | 'phonics';
 export type BadgeSignal = { id: string; studentId: string; outcomeId: string; outcomeTitle: string; skill: BadgeSkill; type: 'outcome_mastered'; instrumentVersion: string; conditionPolicyVersion: string; evidenceIds: string[]; emittedAt: string; revokedAt?: string };
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -7,13 +8,13 @@ export type BadgeRule =
  | { kind: 'skill'; skill: BadgeSkill }
  | { kind: 'distinct_skills'; count: number }
  | { kind: 'manual' };
-export type BadgeDef = { id: string; name: string; description: string; category: 'Năng lực' | 'Khám phá' | 'Ghi nhận'; rarity: Rarity; xp: number; icon: BadgeIconKey; color: string; rule: BadgeRule; hidden?: boolean };
+export type BadgeDef = { id: string; name: string; description: string; category: 'Năng lực' | 'Khám phá' | 'Ghi nhận'; rarity: Rarity; xp: number; icon: BadgeIconKey; color: BadgeTone; rule: BadgeRule; hidden?: boolean };
 export type ManualAward = { id: string; studentId: string; badgeId: string; reason: string; createdAt: string; revokedAt?: string; revokeReason?: string; grantedBy?: string };
 export type BadgeEventKind = 'mastered' | 'signal_revoked' | 'unlocked' | 'relocked' | 'rank_up' | 'rank_down';
 export type BadgeEvent = { id: string; studentId: string; kind: BadgeEventKind; ref: string; title: string; detail: string; xpDelta: number; at: string };
 export type BadgeStore = { version: 1; manual: ManualAward[]; seen: Record<string, string[]>; log: BadgeEvent[]; held: Record<string, { signals: string[]; unlocks: string[]; level?: number }> };
 export type CatalogOutcome = { id: string; skill: BadgeSkill };
-export type Rank = { key: string; name: string; from: number; to: number; tone: string };
+export type Rank = { key: string; name: string; from: number; to: number; tone: RankTone };
 export type BadgeStatus = { badge: BadgeDef; unlocked: boolean; tier: number; maxTier: number; current: number; target: number; xp: number; signalIds: string[]; award?: ManualAward; unlockedAt?: string; available: boolean; reachableTiers: number };
 
 export const STORE_KEY = 'geeo-growth-badges-v1';
@@ -23,18 +24,18 @@ export const SKILL_LABEL: Record<BadgeSkill, string> = { listening: 'Nghe', spea
 export const RARITY_LABEL: Record<Rarity, string> = { common: 'Phổ biến', rare: 'Hiếm', epic: 'Sử thi', legendary: 'Huyền thoại' };
 
 export const badgeCatalog: BadgeDef[] = [
- { id: 'first-step', name: 'Bước đầu tỏa sáng', description: 'Làm chủ outcome đầu tiên, có bằng chứng qua hai buổi.', category: 'Năng lực', rarity: 'common', xp: 30, icon: 'sparkles', color: 'peach', rule: { kind: 'mastered_count', tiers: [1] } },
- { id: 'collector', name: 'Người gom sao', description: 'Làm chủ 2 / 4 / 6 outcome. Mỗi cấp mở một khung mới.', category: 'Năng lực', rarity: 'rare', xp: 40, icon: 'gem', color: 'blue', rule: { kind: 'mastered_count', tiers: [2, 4, 6] } },
- { id: 'sharp-ears', name: 'Đôi tai tinh tường', description: 'Làm chủ một outcome Nghe.', category: 'Năng lực', rarity: 'common', xp: 40, icon: 'ear', color: 'green', rule: { kind: 'skill', skill: 'listening' } },
- { id: 'brave-voice', name: 'Tự tin cất lời', description: 'Làm chủ một outcome Nói.', category: 'Năng lực', rarity: 'rare', xp: 60, icon: 'mic', color: 'purple', rule: { kind: 'skill', skill: 'speaking' } },
- { id: 'little-reader', name: 'Mọt sách nhí', description: 'Làm chủ một outcome Đọc.', category: 'Năng lực', rarity: 'common', xp: 40, icon: 'book', color: 'yellow', rule: { kind: 'skill', skill: 'reading' } },
- { id: 'little-writer', name: 'Cây bút nhỏ', description: 'Làm chủ một outcome Viết.', category: 'Năng lực', rarity: 'rare', xp: 60, icon: 'pen', color: 'pink', rule: { kind: 'skill', skill: 'writing' } },
- { id: 'sound-magic', name: 'Phép màu âm thanh', description: 'Làm chủ một outcome Ngữ âm.', category: 'Năng lực', rarity: 'rare', xp: 50, icon: 'music', color: 'blue', rule: { kind: 'skill', skill: 'phonics' } },
- { id: 'explorer', name: 'Nhà khám phá', description: 'Làm chủ outcome ở hai kỹ năng khác nhau.', category: 'Khám phá', rarity: 'epic', xp: 100, icon: 'compass', color: 'green', rule: { kind: 'distinct_skills', count: 2 } },
- { id: 'all-rounder', name: 'Ngôi sao toàn diện', description: 'Làm chủ đủ bốn kỹ năng Nghe, Nói, Đọc, Viết.', category: 'Khám phá', rarity: 'legendary', xp: 200, icon: 'crown', color: 'yellow', rule: { kind: 'distinct_skills', count: 4 }, hidden: true },
- { id: 'kind-friend', name: 'Người bạn tuyệt vời', description: 'Giáo viên ghi nhận một hành động tử tế.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'heart', color: 'pink', rule: { kind: 'manual' } },
- { id: 'bright-idea', name: 'Ý tưởng lấp lánh', description: 'Ghi nhận sự sáng tạo và tinh thần thử nghiệm.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'bulb', color: 'yellow', rule: { kind: 'manual' } },
- { id: 'helping-hand', name: 'Bàn tay giúp đỡ', description: 'Chủ động hỗ trợ bạn cùng lớp trong giờ học.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'hand', color: 'peach', rule: { kind: 'manual' } },
+ { id: 'first-step', name: 'Bước đầu tỏa sáng', description: 'Làm chủ outcome đầu tiên, có bằng chứng qua hai buổi.', category: 'Năng lực', rarity: 'common', xp: 30, icon: 'sparkles', color: 'brand', rule: { kind: 'mastered_count', tiers: [1] } },
+ { id: 'collector', name: 'Người gom sao', description: 'Làm chủ 2 / 4 / 6 outcome. Mỗi mốc mở một cấp huy hiệu.', category: 'Năng lực', rarity: 'rare', xp: 40, icon: 'gem', color: 'brand', rule: { kind: 'mastered_count', tiers: [2, 4, 6] } },
+ { id: 'sharp-ears', name: 'Đôi tai tinh tường', description: 'Làm chủ một outcome Nghe.', category: 'Năng lực', rarity: 'common', xp: 40, icon: 'ear', color: 'listening', rule: { kind: 'skill', skill: 'listening' } },
+ { id: 'brave-voice', name: 'Tự tin cất lời', description: 'Làm chủ một outcome Nói.', category: 'Năng lực', rarity: 'rare', xp: 60, icon: 'mic', color: 'speaking', rule: { kind: 'skill', skill: 'speaking' } },
+ { id: 'little-reader', name: 'Mọt sách nhí', description: 'Làm chủ một outcome Đọc.', category: 'Năng lực', rarity: 'common', xp: 40, icon: 'book', color: 'reading', rule: { kind: 'skill', skill: 'reading' } },
+ { id: 'little-writer', name: 'Cây bút nhỏ', description: 'Làm chủ một outcome Viết.', category: 'Năng lực', rarity: 'rare', xp: 60, icon: 'pen', color: 'writing', rule: { kind: 'skill', skill: 'writing' } },
+ { id: 'sound-magic', name: 'Phép màu âm thanh', description: 'Làm chủ một outcome Ngữ âm.', category: 'Năng lực', rarity: 'rare', xp: 50, icon: 'music', color: 'phonics', rule: { kind: 'skill', skill: 'phonics' } },
+ { id: 'explorer', name: 'Nhà khám phá', description: 'Làm chủ outcome ở hai kỹ năng khác nhau.', category: 'Khám phá', rarity: 'epic', xp: 100, icon: 'compass', color: 'exploration', rule: { kind: 'distinct_skills', count: 2 } },
+ { id: 'all-rounder', name: 'Ngôi sao toàn diện', description: 'Làm chủ đủ bốn kỹ năng Nghe, Nói, Đọc, Viết.', category: 'Khám phá', rarity: 'legendary', xp: 200, icon: 'crown', color: 'exploration', rule: { kind: 'distinct_skills', count: 4 }, hidden: true },
+ { id: 'kind-friend', name: 'Người bạn tuyệt vời', description: 'Giáo viên ghi nhận một hành động tử tế.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'heart', color: 'recognition', rule: { kind: 'manual' } },
+ { id: 'bright-idea', name: 'Ý tưởng lấp lánh', description: 'Ghi nhận sự sáng tạo và tinh thần thử nghiệm.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'bulb', color: 'recognition', rule: { kind: 'manual' } },
+ { id: 'helping-hand', name: 'Bàn tay giúp đỡ', description: 'Chủ động hỗ trợ bạn cùng lớp trong giờ học.', category: 'Ghi nhận', rarity: 'common', xp: 20, icon: 'hand', color: 'recognition', rule: { kind: 'manual' } },
 ];
 
 export const LEVEL_XP = [0, 60, 140, 240, 360, 500, 660, 840, 1040, 1260];
