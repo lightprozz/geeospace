@@ -74,14 +74,15 @@ export function createService(client, { db = new TablesDB(client), teams = new T
   const inputsKey = (signals, awards) => [...signals.map(x => x.$id), ...awards.filter(a => a.source === 'manual').map(a => a.$id)].sort().join(',');
 
   // A concurrent write can land after this sync read its inputs and before it wrote; re-reading after the writes catches it,
-  // and another pass then overwrites the stale awards/summary. The writer of the last change always runs a pass that sees it.
+  // and another pass then overwrites the stale awards/summary. Every pass is verified: a summary is only returned once its
+  // inputs held still; past the budget the caller gets a retryable error (a replay of the same request re-runs the sync).
   async function syncAchievements(student, actorId) {
-    for (let pass = 1; ; pass++) {
+    for (let pass = 1; pass <= MAX_SYNC_PASSES; pass++) {
       const { summary, seen } = await syncOnce(student, actorId);
-      if (pass >= MAX_SYNC_PASSES) return summary;
       const [signals, awards] = await Promise.all([liveSignals(student), liveAwards(student)]);
       if (inputsKey(signals, awards) === seen) return summary;
     }
+    throw new RuleError('achievements_busy', 'Thành tích của học sinh đang được cập nhật đồng thời, vui lòng gửi lại.', 409);
   }
 
   async function syncOnce(student, actorId) {
@@ -139,7 +140,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const [criteria, rules] = instrument ? await Promise.all([list(L, 'instrument_criteria', [Query.equal('instrumentCode', instrument.code)]), list(L, 'condition_rules', [Query.equal('instrumentCode', instrument.code)])]) : [[], []];
       const existing = student && outcome ? await list(L, 'assessment_records', [Query.equal('studentId', student.$id), Query.equal('outcomeCode', outcome.code), Query.orderAsc('$createdAt')]) : [];
       const row = validateAssessment(input, { student, outcome, instrument, criteria, rules, existing });
-      if (!row) return { record: existing.find(r => r.$id === input.id), replay: true };
+      if (!row) return { record: existing.find(r => r.$id === input.id), summary: await syncAchievements(student, userId), replay: true };
       const record = await db.createRow({ databaseId: L, tableId: 'assessment_records', rowId: input.id, data: { ...row, assessedBy: userId, assessedAt: now() }, permissions: readFor(student.classId) });
       if (row.supersedesId) await db.updateRow({ databaseId: L, tableId: 'assessment_records', rowId: row.supersedesId, data: { status: 'superseded' } });
       await log('assessment.create', userId, student.classId, student.$id, 'Ghi nhận đánh giá', `${outcome.title} · ${row.score}% · ${row.session}`, 'assessment_records', record.$id, record.$id);
@@ -154,13 +155,13 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       if (!student) throw new RuleError('student_not_found', 'Không tìm thấy học sinh.', 404);
       await authorize(userId, student.classId);
       const existing = await getRow(A, 'awards', id);
-      if (existing) return { award: existing, replay: true };
+      if (existing) return { award: existing, summary: await syncAchievements(student, userId), replay: true };
       const badge = await one(db, [A, 'badges'], [Query.equal('code', badgeId), Query.equal('status', 'published')]);
       if (!badge) throw new RuleError('badge_not_eligible', 'Chưa đủ điều kiện nhận huy hiệu này.');
       if (badge.rule !== 'manual') throw new RuleError('badge_automatic', 'Huy hiệu này mở khóa tự động từ kết quả outcome, không trao tay.');
       if (String(reason ?? '').trim().length < MIN_REASON) throw new RuleError('reason_short', 'Vui lòng ghi lý do ít nhất 8 ký tự.');
       const active = await one(db, [A, 'awards'], [Query.equal('studentId', studentId), Query.equal('badgeCode', badgeId), Query.isNull('revokedAt')]);
-      if (active) return { award: active, replay: true };
+      if (active) return { award: active, summary: await syncAchievements(student, userId), replay: true };
       const award = await db.createRow({ databaseId: A, tableId: 'awards', rowId: id, data: { studentId, badgeCode: badgeId, classId: student.classId, xp: badge.xpReward, tier: 1, reason: reason.trim(), source: 'manual', signalId: null, awardedBy: userId, idempotencyKey: id }, permissions: readFor(student.classId) });
       await xpEvent(student, badge.xpReward, 'badge', { awardId: id }, `award:${id}`, userId);
       await log('badge.grant', userId, student.classId, studentId, `Trao huy hiệu ${badge.name}`, `+${badge.xpReward} XP · ${reason.trim()}`, 'awards', id, id);
@@ -172,7 +173,7 @@ export function createService(client, { db = new TablesDB(client), teams = new T
       const award = await getRow(A, 'awards', id);
       if (!award) throw new RuleError('award_not_found', 'Không tìm thấy huy hiệu.', 404);
       await authorize(userId, award.classId);
-      if (award.revokedAt) return { award, replay: true };
+      if (award.revokedAt) return { award, summary: await syncAchievements(await getRow(A, 'students', award.studentId), userId), replay: true };
       if (award.source === 'rule') throw new RuleError('badge_automatic', 'Huy hiệu tự động chỉ khóa lại khi tín hiệu outcome bị thu hồi.');
       if (String(reason ?? '').trim().length < MIN_REASON) throw new RuleError('reason_short', 'Lý do thu hồi cần ít nhất 8 ký tự.');
       const updated = await db.updateRow({ databaseId: A, tableId: 'awards', rowId: id, data: { revokedAt: now(), revokedBy: userId, revokeReason: reason.trim() } });

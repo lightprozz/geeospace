@@ -192,3 +192,22 @@ test('concurrent corrections that each remove a different mastery relock everyth
   assert.deepEqual([summary.totalXp, summary.masteredCount, summary.level], [20, 0, 1]);
   assert.equal(xp, 0, 'mastery and badge XP events net to zero; the seeded manual award has no XP event');
 });
+
+test('a sync whose inputs keep changing through every pass fails retryably, and a replay converges', async () => {
+  // Replay: after each sync read of stu-01's live signals, a new manual award lands (contention on every pass, including the last).
+  let contend = true, n = 0;
+  const db = fakeDb(twoOutcomeSeed(), { afterList: async (tableId, queries) => {
+    const syncRead = tableId === 'outcome_signals' && !queries.some(q => q.includes('outcomeCode'));
+    if (syncRead && contend) db.tables.awards[`noise-${++n}`] = { $id: `noise-${n}`, studentId: 'stu-01', badgeCode: 'bright-idea', classId: 'demo-a1', xp: 20, tier: 1, source: 'manual', revokedAt: null, idempotencyKey: `noise-${n}` };
+  } });
+  const svc = createService(null, { db, teams });
+  await assert.rejects(svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }), e => e.code === 'achievements_busy' && e.status === 409);
+  assert.equal(n, 6, 'three passes, each read once by the pass and once by its verification');
+  assert.ok(db.tables.assessment_records['as-l'], 'the assessment itself is saved before the sync');
+  contend = false;
+  const again = await svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' });
+  assert.equal(again.replay, true);
+  // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea (the contending awards are one manual badge).
+  assert.deepEqual([again.summary.totalXp, again.summary.masteredCount], [160, 1]);
+  assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
+});
