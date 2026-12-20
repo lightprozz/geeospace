@@ -1,0 +1,12 @@
+{
+  "name": "geeo-growth-appwrite",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "provision": "node provision.mjs",
+    "gateway": "node gateway/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "node-appwrite": "23.1.0" }
+}
