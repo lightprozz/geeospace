@@ -38,19 +38,39 @@ export const effective = records => {
   return records.filter(r => r.status !== 'rejected' && !superseded.has(r.$id));
 };
 
+/** Objective instruments pass on correct answers; rubric instruments on score and every criterion level. */
 export function isPassing(record, rules) {
+  if (record.responses?.length) return (record.correctCount ?? 0) >= conditionParams(rules, 'attempt', 'min_correct', { min: record.responses.length }).min;
   const minPct = conditionParams(rules, 'attempt', 'min_score_pct', { min: 75 }).min;
   const minLevel = conditionParams(rules, 'attempt', 'min_level_all_criteria', { min: 3 }).min;
-  return record.score >= minPct && record.ratings.every(x => x >= minLevel);
+  return record.ratings?.length > 0 && record.score >= minPct && record.ratings.every(x => x >= minLevel);
+}
+
+export function objectiveScore(responses, items) {
+  if (!Array.isArray(responses) || responses.length !== items.length || responses.some((r, i) => !items[i].choices.includes(r))) {
+    throw new RuleError('responses_invalid', 'Vui lòng nhập đủ lựa chọn học sinh đã thực hiện.');
+  }
+  const correctCount = responses.filter((r, i) => r === items[i].correct).length;
+  return { correctCount, score: Math.round((correctCount / items.length) * 100) };
+}
+
+export function validSession(session) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(session ?? ''))) return false;
+  const d = new Date(`${session}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === session;
 }
 
 export function conditionState(student, records, rules) {
   const elig = eligibility(student, rules);
   const eff = effective(records);
-  const passingSessions = new Set(eff.filter(r => isPassing(r, rules)).map(r => r.session)).size;
+  const passed = eff.filter(r => isPassing(r, rules));
+  const passingSessions = new Set(passed.map(r => r.session)).size;
   const need = conditionParams(rules, 'achievement', 'min_passing_sessions', { min: 2 }).min;
-  const state = !elig.attendance.ok || !elig.lessons.ok ? 'not_eligible' : passingSessions >= need ? 'achieved' : eff.length ? 'assessed' : 'ready';
-  return { state, passingSessions, requiredSessions: need, latestScore: eff.at(-1)?.score ?? null, eligibility: elig };
+  const requiredForms = conditionParams(rules, 'achievement', 'distinct_forms', { forms: ['A', 'B'] }).forms;
+  const forms = new Set(passed.map(r => r.formId));
+  const formsOk = requiredForms.every(f => forms.has(f));
+  const state = !elig.attendance.ok || !elig.lessons.ok ? 'not_eligible' : passingSessions >= need && formsOk ? 'achieved' : eff.length ? 'assessed' : 'ready';
+  return { state, passingSessions, requiredSessions: need, passedForms: [...forms].filter(Boolean).sort(), requiredForms, latestScore: eff.at(-1)?.score ?? null, eligibility: elig };
 }
 
 /** Validates an assessment against catalog + existing records for the same student/outcome. Returns the row to write or null if it already exists. */
@@ -64,14 +84,17 @@ export function validateAssessment(input, { student, outcome, instrument, criter
     throw new RuleError('input_invalid', `Cần outcome, buổi đánh giá và mô tả bằng chứng ít nhất ${minEvidence} ký tự.`);
   }
   if (!instrument || instrument.status !== 'active') throw new RuleError('instrument_inactive', 'Bộ đánh giá chưa được kích hoạt.');
+  if (!validSession(input.session) || !['A', 'B'].includes(input.formId)) throw new RuleError('session_invalid', 'Cần ngày đánh giá hợp lệ (YYYY-MM-DD) và phiên bản đề A/B.');
   if (existing.some(r => r.$id === input.id)) return null;
   const previous = effective(existing).find(r => r.session === input.session);
   if (previous && input.supersedes !== previous.$id) throw new RuleError('session_taken', 'Buổi này đã có đánh giá. Chọn buổi khác hoặc tạo bản điều chỉnh.', 409);
   if (input.supersedes && input.supersedes !== previous?.$id) throw new RuleError('supersede_invalid', 'Bản ghi thay thế không hợp lệ.', 409);
-  const sorted = [...criteria].sort((a, b) => a.sort - b.sort);
+  let scored;
+  if (instrument.mode === 'objective') scored = { ratings: [], responses: input.responses, ...objectiveScore(input.responses, JSON.parse(instrument.itemsJson || '[]')) };
+  else scored = { ratings: input.ratings, responses: [], correctCount: null, score: weightedScore(input.ratings, [...criteria].sort((a, b) => a.sort - b.sort)) };
   return {
     studentId: student.$id, classId: student.classId, outcomeCode: outcome.code, instrumentCode: instrument.code, instrumentVersion: instrument.version,
-    session: String(input.session).slice(0, 40), ratings: input.ratings, score: weightedScore(input.ratings, sorted), evidence: String(input.evidence).trim().slice(0, 2000),
+    session: input.session, ...scored, formId: input.formId, conditionPolicyVersion: 1, evidence: String(input.evidence).trim().slice(0, 2000),
     status: 'valid', supersedesId: input.supersedes ?? null, idempotencyKey: input.id,
   };
 }

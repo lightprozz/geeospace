@@ -48,11 +48,17 @@ export function createService(client) {
       permissions: readFor(student.classId),
     });
     const eff = effective(records);
+    const securedKey = `secured:${student.$id}:${outcomeCode}`;
     const signals = [];
     if (eff.length) signals.push({ type: 'first_valid_assessment', key: `first:${student.$id}`, evidenceIds: [eff[0].$id] });
-    if (cs.state === 'achieved') signals.push({ type: 'outcome_secured', key: `secured:${student.$id}:${outcomeCode}`, outcomeCode, evidenceIds: effective(mine).map(r => r.$id).slice(-5) });
+    if (cs.state === 'achieved') signals.push({ type: 'outcome_secured', key: securedKey, outcomeCode, evidenceIds: effective(mine).map(r => r.$id).slice(-5) });
+    if (cs.state !== 'achieved') {
+      const live = await one(db, [L, 'outcome_signals'], [Query.equal('idempotencyKey', securedKey), Query.isNull('revokedAt')]);
+      if (live) await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: live.$id, data: { revokedAt: now() } });
+    }
     for (const s of signals) {
       const exists = await one(db, [L, 'outcome_signals'], [Query.equal('idempotencyKey', s.key)]);
+      if (exists?.revokedAt) await db.updateRow({ databaseId: L, tableId: 'outcome_signals', rowId: exists.$id, data: { revokedAt: null, evidenceIds: s.evidenceIds, emittedAt: now() } });
       if (exists) continue;
       const skill = outcomes.find(o => o.code === s.outcomeCode)?.skill ?? null;
       await db.createRow({ databaseId: L, tableId: 'outcome_signals', rowId: ID.unique(), data: { studentId: student.$id, type: s.type, outcomeCode: s.outcomeCode ?? null, skill, instrumentCode, evidenceIds: s.evidenceIds, emittedAt: now(), idempotencyKey: s.key }, permissions: readFor(student.classId) });
