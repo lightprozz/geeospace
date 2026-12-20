@@ -14,7 +14,7 @@ const categories = ['Năng lực', 'Khám phá', 'Ghi nhận'] as const;
 const NEW_MS = 3 * 24 * 3600 * 1000;
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
-export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ', outcomes, canManage = true, actorName = 'Giáo viên', persist = true }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string; outcomes?: CatalogOutcome[]; canManage?: boolean; actorName?: string; persist?: boolean }) {
+export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ', outcomes, canManage = true, actorName = 'Giáo viên', persist = true, initialStore = EMPTY_STORE }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string; outcomes?: CatalogOutcome[]; canManage?: boolean; actorName?: string; persist?: boolean; initialStore?: BadgeStore }) {
  const onChange = useRef(onStoreChange);
  useEffect(() => { onChange.current = onStoreChange; }, [onStoreChange]);
  const [store, setStore] = useState<BadgeStore>(EMPTY_STORE);
@@ -31,7 +31,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
 
  useEffect(() => {
   const frame=requestAnimationFrame(()=>{
-  let next = EMPTY_STORE;
+  let next = initialStore;
   if (persist) try { next = parseStore(localStorage.getItem(STORE_KEY)); } catch {}
   for (const s of students) if (!next.seen[s.id]) next = markSeen({ ...next, seen: { ...next.seen, [s.id]: [`rank:${levelFor(totalXp(signals, next, s.id)).level}`] } }, s.id, badgeStatuses(signals, next, s.id));
   setStore(next); setReady(true);
