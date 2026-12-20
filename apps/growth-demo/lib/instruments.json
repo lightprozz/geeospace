@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "status": "demo-proposal",
+  "rubricScale": [
+    { "level": 1, "labelVi": "Chưa thể hiện", "descriptionVi": "Chưa làm được sau khi nhận hỗ trợ phù hợp." },
+    { "level": 2, "labelVi": "Có hỗ trợ", "descriptionVi": "Làm được khi có gợi ý hoặc mẫu." },
+    { "level": 3, "labelVi": "Độc lập", "descriptionVi": "Làm đúng và độc lập với tình huống quen thuộc." },
+    { "level": 4, "labelVi": "Vận dụng", "descriptionVi": "Làm đúng và độc lập với mục hoặc tình huống mới." }
+  ],
+  "instruments": [
+    {
+      "id": "M0-body-parts-listening-v1",
+      "version": 1,
+      "nameVi": "Nghe và nhận diện bộ phận cơ thể",
+      "nameEn": "Listen and identify body parts",
+      "levelId": "M0",
+      "outcomeIds": ["M0-U2-L2-VOC-ears", "M0-U2-L2-VOC-eyes", "M0-U2-L2-VOC-mouth", "M0-U2-L2-VOC-nose"],
+      "skillIds": ["listening", "vocabulary"],
+      "mode": "objective",
+      "itemPresentationVi": "Phát mỗi từ, không hiện chữ; học sinh chọn ảnh. Dùng ảnh hoặc bố cục mới ở lần sau.",
+      "items": [
+        { "id": "ears", "audioText": "ears", "imageChoiceIds": ["ears", "eyes", "mouth", "nose"], "correctChoiceId": "ears" },
+        { "id": "eyes", "audioText": "eyes", "imageChoiceIds": ["nose", "eyes", "ears", "mouth"], "correctChoiceId": "eyes" },
+        { "id": "mouth", "audioText": "mouth", "imageChoiceIds": ["eyes", "ears", "nose", "mouth"], "correctChoiceId": "mouth" },
+        { "id": "nose", "audioText": "nose", "imageChoiceIds": ["mouth", "nose", "eyes", "ears"], "correctChoiceId": "nose" }
+      ],
+      "conditions": {
+        "eligibility": { "requiredLessonId": "M0-U2-L2", "assessorScope": "assignedClass" },
+        "passingAttempt": { "minCorrect": 3, "minAnswered": 4 },
+        "achievement": { "minPassingSessions": 2, "distinctBy": "classLocalDate", "requiresAlternateForm": true }
+      }
+    },
+    {
+      "id": "M1-school-objects-speaking-v1",
+      "version": 1,
+      "nameVi": "Nói mẫu câu về đồ dùng học tập",
+      "nameEn": "Speak about school objects",
+      "levelId": "M1",
+      "outcomeIds": ["M1-U1-L1-STR-it-is-a-pencil", "M1-U1-L1-STR-it-is-a-book", "M1-U1-L1-STR-it-is-a-chair"],
+      "skillIds": ["speaking", "structure", "pronunciation"],
+      "mode": "teacherRubric",
+      "itemPresentationVi": "Cho xem đồ vật/hình, hỏi What is it? Không đọc mẫu. Đổi đồ vật hoặc hình ở lần sau.",
+      "items": [
+        { "id": "pencil", "imageId": "pencil", "expectedResponse": "It is a pencil." },
+        { "id": "book", "imageId": "book", "expectedResponse": "It is a book." },
+        { "id": "chair", "imageId": "chair", "expectedResponse": "It is a chair." }
+      ],
+      "criteria": [
+        { "id": "meaning", "nameVi": "Đúng nghĩa", "weight": 0.4, "level3AnchorVi": "Gọi đúng đồ vật với ảnh quen thuộc mà không cần gợi ý." },
+        { "id": "structure", "nameVi": "Dùng mẫu câu đích", "weight": 0.35, "level3AnchorVi": "Dùng được mẫu It is a … độc lập (chấp nhận It's a …)." },
+        { "id": "intelligibility", "nameVi": "Nói dễ hiểu", "weight": 0.25, "level3AnchorVi": "Người nghe hiểu được từ khóa và câu, không dựa vào accent." }
+      ],
+      "conditions": {
+        "eligibility": { "requiredLessonId": "M1-U1-L1", "assessorScope": "assignedClass" },
+        "passingAttempt": { "minAnswered": 3, "minLevelPerCriterion": 3 },
+        "achievement": { "minPassingSessions": 2, "distinctBy": "classLocalDate", "requiresAlternateForm": true }
+      }
+    },
+    {
+      "id": "M1-letter-t-phonics-v1",
+      "version": 1,
+      "nameVi": "Nhận diện T/t và ghép âm /t/",
+      "nameEn": "Identify T/t and match /t/",
+      "levelId": "M1",
+      "outcomeIds": ["M1-U2-L4-PHO-big-t", "M1-U2-L4-PHO-small-t", "M1-U2-L4-PHO-sound-of-letter-t-t"],
+      "skillIds": ["listening", "reading", "phonics"],
+      "mode": "objective",
+      "itemPresentationVi": "Chọn chữ theo chỉ dẫn hoặc chọn chữ sau khi nghe âm. Không tính khả năng thuộc vị trí đáp án.",
+      "items": [
+        { "id": "uppercase", "promptVi": "Chọn chữ T in hoa.", "choiceIds": ["T", "t"], "correctChoiceId": "T" },
+        { "id": "lowercase", "promptVi": "Chọn chữ t thường.", "choiceIds": ["T", "t"], "correctChoiceId": "t" },
+        { "id": "sound", "promptVi": "Nghe turtle và chọn chữ đầu.", "audioText": "turtle", "choiceIds": ["t", "b", "c"], "correctChoiceId": "t" }
+      ],
+      "conditions": {
+        "eligibility": { "requiredLessonId": "M1-U2-L4", "assessorScope": "assignedClass" },
+        "passingAttempt": { "minCorrect": 3, "minAnswered": 3 },
+        "achievement": { "minPassingSessions": 2, "distinctBy": "classLocalDate", "requiresAlternateForm": true }
+      }
+    }
+  ]
+}

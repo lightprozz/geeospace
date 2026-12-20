@@ -27,16 +27,18 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  const student = students.find(s => s.id === selectedStudentId) ?? students[0];
 
  useEffect(() => {
+  const frame=requestAnimationFrame(()=>{
   let next = EMPTY_STORE;
   try { next = parseStore(localStorage.getItem(STORE_KEY)); } catch {}
   for (const s of students) if (!next.seen[s.id]) next = markSeen({ ...next, seen: { ...next.seen, [s.id]: [] } }, s.id, badgeStatuses(signals, next, s.id));
   setStore(next); setReady(true);
+  });return()=>cancelAnimationFrame(frame);
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
  useEffect(() => { if (!ready) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready]);
 
  const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id) : [], [signals, store, student]);
- useEffect(() => { if (ready && student && !celebrate.length) { const fresh = newlyUnlocked(statuses, store, student.id); if (fresh.length) setCelebrate(fresh); } }, [ready, statuses, store, student, celebrate.length]);
+ useEffect(() => { if (ready && student && !celebrate.length) { const fresh = newlyUnlocked(statuses, store, student.id); if (fresh.length) { const frame=requestAnimationFrame(()=>setCelebrate(fresh));return()=>cancelAnimationFrame(frame); } } }, [ready, statuses, store, student, celebrate.length]);
  if (!student) return null;
 
  const xp = totalXp(signals, store, student.id);
