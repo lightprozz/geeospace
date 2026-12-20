@@ -373,3 +373,18 @@ test('a revoke is finished by its replay when the repair lookup spans more UUID-
   assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === old).map(e => e.delta), [20, -20]);
   assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === old).map(a => a.action), ['badge.grant', 'badge.revoke']);
 });
+
+test('repaired award XP and audit rows keep the teacher who granted or revoked the award, not the one whose request repaired them', async () => {
+  // Replay: teacher-a's grant of aw-x fails on its XP write and teacher-b's grant of the same badge (aw-y) finishes it; teacher-b's
+  // revoke of aw-x fails on its XP write and teacher-a's replay of that revoke finishes it. Both teach the class.
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  db.failNext(2);
+  await assert.rejects(svc.grantBadge('teacher-a', { id: 'aw-x', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }), e => e.code === 500);
+  assert.equal((await svc.grantBadge('teacher-b', { id: 'aw-y', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' })).award.$id, 'aw-x');
+  db.failNext(2);
+  await assert.rejects(svc.revokeBadge('teacher-b', { id: 'aw-x', reason: 'Trao nhầm học sinh' }), e => e.code === 500);
+  await svc.revokeBadge('teacher-a', { id: 'aw-x', reason: 'Trao nhầm học sinh' });
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === 'aw-x').map(e => [e.delta, e.createdBy]), [[20, 'teacher-a'], [-20, 'teacher-b']]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === 'aw-x').map(a => [a.action, a.actorId]), [['badge.grant', 'teacher-a'], ['badge.revoke', 'teacher-b']]);
+});

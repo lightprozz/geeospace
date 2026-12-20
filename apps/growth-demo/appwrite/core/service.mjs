@@ -44,14 +44,16 @@ export function createService(client, { db = new TablesDB(client), teams = new T
     on: { xp: [XP_PER_MASTERY, 'mastery', { signalId: s.$id }, `mastery:${s.$id}`], log: ['outcome.mastered', `Làm chủ ${title}`, `+${XP_PER_MASTERY} XP`, 'outcome_signals', s.$id, rowId(`log-mastered-${s.$id}`)] },
     off: { xp: [-XP_PER_MASTERY, 'mastery_revoke', { signalId: s.$id }, `mastery-revoke:${s.$id}`], log: ['outcome.revoked', `Thu hồi tín hiệu ${title}`, `−${XP_PER_MASTERY} XP · bản điều chỉnh làm mất điều kiện`, 'outcome_signals', s.$id, rowId(`log-revoked-${s.$id}`)] },
   });
+  // An award's follow-ups are attributed to whoever granted/revoked it (awardedBy/revokedBy), not to the request that repairs them.
   const awardFollowUps = (a, badge) => a.source === 'manual' ? {
-    on: { xp: [a.xp, 'badge', { awardId: a.$id }, `award:${a.$id}`], log: ['badge.grant', `Trao huy hiệu ${badge?.name ?? a.badgeCode}`, `+${a.xp} XP · ${a.reason}`, 'awards', a.$id, a.$id] },
-    off: { xp: [-a.xp, 'badge_revoke', { awardId: a.$id }, `revoke:${a.$id}`], log: ['badge.revoke', 'Thu hồi huy hiệu', `−${a.xp} XP · ${a.revokeReason}`, 'awards', a.$id, rowId(`revoke-${a.$id}`)] },
+    on: { by: a.awardedBy, xp: [a.xp, 'badge', { awardId: a.$id }, `award:${a.$id}`], log: ['badge.grant', `Trao huy hiệu ${badge?.name ?? a.badgeCode}`, `+${a.xp} XP · ${a.reason}`, 'awards', a.$id, a.$id] },
+    off: { by: a.revokedBy, xp: [-a.xp, 'badge_revoke', { awardId: a.$id }, `revoke:${a.$id}`], log: ['badge.revoke', 'Thu hồi huy hiệu', `−${a.xp} XP · ${a.revokeReason}`, 'awards', a.$id, rowId(`revoke-${a.$id}`)] },
   } : {
-    on: { xp: [a.xp, 'badge', { awardId: a.$id, signalId: a.signalId ?? null }, `award:${a.$id}`], log: ['badge.unlock', `Mở khóa ${tierLabel(badge, a.tier ?? 1) ?? a.badgeCode}`, `+${a.xp} XP`, 'awards', a.$id, rowId(`log-unlock-${a.$id}`)] },
-    off: { xp: [-a.xp, 'badge_revoke', { awardId: a.$id, signalId: a.signalId ?? null }, `revoke:${a.$id}`], log: ['badge.relock', `Khóa lại ${badge?.name ?? a.badgeCode}`, `−${a.xp} XP · tín hiệu outcome đã bị thu hồi`, 'awards', a.$id, rowId(`log-relock-${a.$id}`)] },
+    on: { by: a.awardedBy, xp: [a.xp, 'badge', { awardId: a.$id, signalId: a.signalId ?? null }, `award:${a.$id}`], log: ['badge.unlock', `Mở khóa ${tierLabel(badge, a.tier ?? 1) ?? a.badgeCode}`, `+${a.xp} XP`, 'awards', a.$id, rowId(`log-unlock-${a.$id}`)] },
+    off: { by: a.revokedBy, xp: [-a.xp, 'badge_revoke', { awardId: a.$id, signalId: a.signalId ?? null }, `revoke:${a.$id}`], log: ['badge.relock', `Khóa lại ${badge?.name ?? a.badgeCode}`, `−${a.xp} XP · tín hiệu outcome đã bị thu hồi`, 'awards', a.$id, rowId(`log-relock-${a.$id}`)] },
   };
-  async function apply(student, actorId, { xp: [delta, kind, refs, key], log: [action, title, detail, refTable, refId, id] }, { skipXp = false, skipLog = false } = {}) {
+  async function apply(student, requestActorId, { by, xp: [delta, kind, refs, key], log: [action, title, detail, refTable, refId, id] }, { skipXp = false, skipLog = false } = {}) {
+    const actorId = by ?? requestActorId;
     if (!skipXp) await xpEvent(student, delta, kind, refs, key, actorId);
     if (!skipLog) await log(action, actorId, student.classId, student.$id, title, detail, refTable, refId, id);
   }
