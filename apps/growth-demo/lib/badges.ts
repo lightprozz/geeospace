@@ -9,12 +9,15 @@ export type BadgeRule =
  | { kind: 'manual' };
 export type BadgeDef = { id: string; name: string; description: string; category: 'Năng lực' | 'Khám phá' | 'Ghi nhận'; rarity: Rarity; xp: number; icon: BadgeIconKey; color: string; rule: BadgeRule; hidden?: boolean };
 export type ManualAward = { id: string; studentId: string; badgeId: string; reason: string; createdAt: string; revokedAt?: string; revokeReason?: string };
-export type BadgeStore = { version: 1; manual: ManualAward[]; seen: Record<string, string[]> };
+export type BadgeEventKind = 'mastered' | 'signal_revoked' | 'unlocked' | 'relocked';
+export type BadgeEvent = { id: string; studentId: string; kind: BadgeEventKind; ref: string; title: string; detail: string; xpDelta: number; at: string };
+export type BadgeStore = { version: 1; manual: ManualAward[]; seen: Record<string, string[]>; log: BadgeEvent[]; held: Record<string, { signals: string[]; unlocks: string[] }> };
+export type CatalogOutcome = { id: string; skill: BadgeSkill };
 export type Rank = { key: string; name: string; from: number; to: number; tone: string };
-export type BadgeStatus = { badge: BadgeDef; unlocked: boolean; tier: number; maxTier: number; current: number; target: number; xp: number; signalIds: string[]; award?: ManualAward; unlockedAt?: string };
+export type BadgeStatus = { badge: BadgeDef; unlocked: boolean; tier: number; maxTier: number; current: number; target: number; xp: number; signalIds: string[]; award?: ManualAward; unlockedAt?: string; available: boolean; reachableTiers: number };
 
 export const STORE_KEY = 'geeo-growth-badges-v1';
-export const EMPTY_STORE: BadgeStore = { version: 1, manual: [], seen: {} };
+export const EMPTY_STORE: BadgeStore = { version: 1, manual: [], seen: {}, log: [], held: {} };
 export const XP_PER_MASTERY = 50;
 export const SKILL_LABEL: Record<BadgeSkill, string> = { listening: 'Nghe', speaking: 'Nói', reading: 'Đọc', writing: 'Viết', phonics: 'Ngữ âm' };
 export const RARITY_LABEL: Record<Rarity, string> = { common: 'Phổ biến', rare: 'Hiếm', epic: 'Sử thi', legendary: 'Huyền thoại' };
@@ -51,9 +54,21 @@ export function activeSignals(signals: BadgeSignal[], studentId: string) {
 }
 export function activeAwards(store: BadgeStore, studentId: string) { return store.manual.filter(a => a.studentId === studentId && !a.revokedAt); }
 
-export function badgeStatuses(signals: BadgeSignal[], store: BadgeStore, studentId: string): BadgeStatus[] {
+export function reachableTiers(badge: BadgeDef, outcomes?: CatalogOutcome[]) {
+ const r = badge.rule;
+ if (r.kind === 'manual') return 1;
+ if (!outcomes) return r.kind === 'mastered_count' ? r.tiers.length : 1;
+ const skills = new Set(outcomes.map(o => o.skill));
+ if (r.kind === 'mastered_count') return r.tiers.filter(t => t <= new Set(outcomes.map(o => o.id)).size).length;
+ if (r.kind === 'skill') return skills.has(r.skill) ? 1 : 0;
+ return (r.count >= 4 ? [...skills].filter(k => k !== 'phonics').length : skills.size) >= r.count ? 1 : 0;
+}
+
+export function badgeStatuses(signals: BadgeSignal[], store: BadgeStore, studentId: string, outcomes?: CatalogOutcome[]): BadgeStatus[] {
  const active = activeSignals(signals, studentId);
- return badgeCatalog.map(badge => {
+ return badgeCatalog.map(badge => ({ ...statusFor(badge, active, store, studentId), reachableTiers: reachableTiers(badge, outcomes) })).map(s => ({ ...s, available: s.unlocked || s.reachableTiers > 0 }));
+}
+function statusFor(badge: BadgeDef, active: BadgeSignal[], store: BadgeStore, studentId: string): Omit<BadgeStatus, 'available' | 'reachableTiers'> {
   const r = badge.rule;
   if (r.kind === 'manual') {
    const award = activeAwards(store, studentId).find(a => a.badgeId === badge.id);
@@ -71,7 +86,6 @@ export function badgeStatuses(signals: BadgeSignal[], store: BadgeStore, student
   const target = targets[Math.min(tier, targets.length - 1)];
   const unlockSignal = tier > 0 ? used[targets[tier - 1] - 1] ?? used.at(-1) : undefined;
   return { badge, unlocked: tier > 0, tier, maxTier: targets.length, current: Math.min(current, targets.at(-1)!), target, xp: tier * badge.xp, signalIds: used.map(s => s.id), unlockedAt: unlockSignal?.emittedAt };
- });
 }
 export function unlockKey(s: BadgeStatus) { return `${s.badge.id}:${s.tier}`; }
 
@@ -113,7 +127,51 @@ export function parseStore(raw: string | null): BadgeStore {
  if (!raw) return EMPTY_STORE;
  try {
   const v = JSON.parse(raw);
-  if (v?.version === 1 && Array.isArray(v.manual) && v.seen && typeof v.seen === 'object') return { version: 1, manual: v.manual.filter((a: ManualAward) => typeof a?.id === 'string' && typeof a.studentId === 'string' && typeof a.badgeId === 'string'), seen: v.seen };
+  if (v?.version === 1 && Array.isArray(v.manual) && v.seen && typeof v.seen === 'object') return { version: 1, manual: v.manual.filter((a: ManualAward) => typeof a?.id === 'string' && typeof a.studentId === 'string' && typeof a.badgeId === 'string'), seen: v.seen, log: Array.isArray(v.log) ? v.log.filter((e: BadgeEvent) => typeof e?.id === 'string' && typeof e.at === 'string') : [], held: v.held && typeof v.held === 'object' ? v.held : {} };
  } catch {}
  return EMPTY_STORE;
+}
+
+const tierKeys = (statuses: BadgeStatus[]) => statuses.flatMap(s => Array.from({ length: s.tier }, (_, i) => `${s.badge.id}:${i + 1}`));
+
+// Append-only achievement log. Diffs the current signals/awards against the last reconciled snapshot,
+// so corrections show up as explicit revoke/re-lock entries instead of silently disappearing.
+export function reconcile(store: BadgeStore, signals: BadgeSignal[], studentId: string, now = new Date().toISOString()): BadgeStore {
+ const prev = store.held[studentId] ?? { signals: [], unlocks: [] };
+ const own = signals.filter(s => s.studentId === studentId && s.type === 'outcome_mastered' && s.evidenceIds.length > 0);
+ const active = activeSignals(signals, studentId);
+ const activeIds = active.map(s => s.id);
+ const flash = own.filter(s => s.revokedAt && !prev.signals.includes(s.id) && !store.log.some(e => e.kind === 'signal_revoked' && e.ref === s.id && e.at === s.revokedAt) && !activeIds.includes(s.id) && !own.some(o => o.outcomeId === s.outcomeId && activeIds.includes(o.id)));
+ const peakSignals = signals.map(s => (flash.includes(s) ? { ...s, revokedAt: undefined } : s));
+ const current = badgeStatuses(signals, store, studentId);
+ const peak = badgeStatuses(peakSignals, store, studentId);
+ const curKeys = tierKeys(current);
+ const peakKeys = tierKeys(peak);
+ const lastRevoke = own.map(s => s.revokedAt).filter((t): t is string => !!t).sort().at(-1) ?? now;
+ const titleOf = (id: string) => own.find(s => s.id === id)?.outcomeTitle ?? store.log.find(e => e.ref === id && e.kind === 'mastered')?.title.replace(/^Làm chủ: /, '') ?? 'outcome';
+ const events: BadgeEvent[] = [];
+ const add = (kind: BadgeEventKind, ref: string, at: string, title: string, detail: string, xpDelta: number) => events.push({ id: `${kind}:${studentId}:${ref}:${at}`, studentId, kind, ref, title, detail, xpDelta, at });
+ for (const s of [...active, ...flash]) if (!prev.signals.includes(s.id)) add('mastered', s.id, s.emittedAt, `Làm chủ: ${s.outcomeTitle}`, `${SKILL_LABEL[s.skill]} · ${s.evidenceIds.length} bằng chứng`, XP_PER_MASTERY);
+ for (const id of new Set([...prev.signals, ...flash.map(s => s.id)])) if (!activeIds.includes(id)) add('signal_revoked', id, own.find(s => s.id === id)?.revokedAt ?? now, `Thu hồi tín hiệu: ${titleOf(id)}`, 'Đánh giá được điều chỉnh, outcome không còn vững vàng.', -XP_PER_MASTERY);
+ for (const key of new Set([...peakKeys, ...curKeys])) if (!prev.unlocks.includes(key)) {
+  const st = (peak.find(s => key.startsWith(`${s.badge.id}:`)) ?? current.find(s => key.startsWith(`${s.badge.id}:`)))!;
+  const tier = Number(key.split(':')[1]);
+  add('unlocked', key, st.unlockedAt ?? now, `Mở khóa ${st.badge.name}${st.maxTier > 1 ? ` · cấp ${tier}` : ''}`, st.award ? st.award.reason : `${st.signalIds.length} tín hiệu outcome đã xác thực`, st.badge.xp);
+ }
+ for (const key of new Set([...prev.unlocks, ...peakKeys])) if (!curKeys.includes(key)) {
+  const badge = badgeCatalog.find(b => key.startsWith(`${b.id}:`));
+  if (!badge) continue;
+  const award = badge.rule.kind === 'manual' ? store.manual.filter(a => a.studentId === studentId && a.badgeId === badge.id && a.revokedAt).sort((a, b) => a.revokedAt!.localeCompare(b.revokedAt!)).at(-1) : undefined;
+  add('relocked', key, award?.revokedAt ?? lastRevoke, `Khóa lại ${badge.name}${badge.rule.kind === 'mastered_count' && badge.rule.tiers.length > 1 ? ` · cấp ${key.split(':')[1]}` : ''}`, award?.revokeReason ?? 'Tín hiệu nguồn bị thu hồi sau điều chỉnh đánh giá.', -badge.xp);
+ }
+ const sameHeld = prev.signals.join() === activeIds.join() && prev.unlocks.join() === curKeys.join();
+ if (!events.length && sameHeld && store.held[studentId]) return store;
+ const ids = new Set(store.log.map(e => e.id));
+ return { ...store, log: [...store.log, ...events.filter(e => !ids.has(e.id))], held: { ...store.held, [studentId]: { signals: activeIds, unlocks: curKeys } } };
+}
+export function reconcileAll(store: BadgeStore, signals: BadgeSignal[], studentIds: string[], now?: string) {
+ return studentIds.reduce((s, id) => reconcile(s, signals, id, now), store);
+}
+export function badgeLogEntries(store: BadgeStore, studentId?: string) {
+ return store.log.map((e, i) => ({ e, i })).filter(({ e }) => !studentId || e.studentId === studentId).sort((a, b) => b.e.at.localeCompare(a.e.at) || b.i - a.i).map(({ e }) => e);
 }

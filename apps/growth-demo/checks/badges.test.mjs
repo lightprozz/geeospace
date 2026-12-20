@@ -72,3 +72,41 @@ test('parseStore tolerates bad input', () => {
  assert.deepEqual(parseStore('{bad'), EMPTY_STORE);
  assert.deepEqual(parseStore('{"version":9}'), EMPTY_STORE);
 });
+
+test('unreachable badges are flagged from the outcome catalog', async () => {
+ const { reachableTiers, badgeCatalog } = await import('../lib/badges.ts');
+ const catalog = [{ id: 'L', skill: 'listening' }, { id: 'S', skill: 'speaking' }, { id: 'P', skill: 'phonics' }];
+ const st = Object.fromEntries(badgeStatuses([], EMPTY_STORE, 'a', catalog).map(s => [s.badge.id, s]));
+ assert.equal(st['little-reader'].available, false); assert.equal(st['little-writer'].available, false); assert.equal(st['all-rounder'].available, false);
+ assert.equal(st['sound-magic'].available, true); assert.equal(st.explorer.available, true); assert.equal(st['kind-friend'].available, true);
+ assert.equal(st.collector.reachableTiers, 1);
+ assert.equal(reachableTiers(badgeCatalog.find(b => b.id === 'collector')), 3);
+});
+
+test('reconcile keeps an append-only log across a correction', async () => {
+ const { reconcile, badgeLogEntries } = await import('../lib/badges.ts');
+ const s = { ...sig('o9', 'speaking'), id: 'sig-x', studentId: 'z', emittedAt: '2026-12-20T01:00:00Z' };
+ let store = reconcile(EMPTY_STORE, [s], 'z', '2026-12-20T01:00:00Z');
+ const afterUnlock = store.log.length;
+ assert.ok(store.log.some(e => e.kind === 'mastered') && store.log.some(e => e.kind === 'unlocked'));
+ assert.equal(reconcile(store, [s], 'z'), store);
+ store = reconcile(store, [{ ...s, revokedAt: '2026-12-20T02:00:00Z' }], 'z', '2026-12-20T02:00:00Z');
+ const kinds = store.log.map(e => e.kind);
+ assert.equal(store.log.length > afterUnlock, true);
+ assert.ok(kinds.includes('signal_revoked') && kinds.includes('relocked'));
+ assert.equal(store.log.reduce((t, e) => t + e.xpDelta, 0), 0);
+ assert.equal(reconcile(store, [{ ...s, revokedAt: '2026-12-20T02:00:00Z' }], 'z'), store);
+ assert.equal(badgeLogEntries(store, 'z')[0].at, '2026-12-20T02:00:00Z');
+});
+
+test('mastery gained and corrected while unobserved still logs both sides; dropped signals log a revoke', async () => {
+ const { reconcile } = await import('../lib/badges.ts');
+ const s = { ...sig('o8', 'listening'), id: 'sig-y', studentId: 'y', revokedAt: '2026-12-20T03:00:00Z' };
+ const store = reconcile(EMPTY_STORE, [s], 'y');
+ assert.deepEqual([...new Set(store.log.map(e => e.kind))].sort(), ['mastered', 'relocked', 'signal_revoked', 'unlocked']);
+ assert.equal(store.log.reduce((t, e) => t + e.xpDelta, 0), 0);
+ const live = { ...s, revokedAt: undefined };
+ const s2 = reconcile(EMPTY_STORE, [live], 'y');
+ const s3 = reconcile(s2, [], 'y', '2026-12-21T00:00:00Z');
+ assert.ok(s3.log.some(e => e.kind === 'signal_revoked' && e.title.includes('o8')));
+});
