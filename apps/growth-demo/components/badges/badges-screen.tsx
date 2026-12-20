@@ -55,7 +55,6 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  const timeline = log.slice(0, limit).map(e => ({ id: e.id, at: e.at, title: e.title, detail: e.xpDelta ? `${e.detail} · ${e.xpDelta > 0 ? '+' : '−'}${Math.abs(e.xpDelta)} XP` : e.detail, tone: e.kind === 'mastered' ? 'xp' : e.kind === 'unlocked' ? 'up' : e.kind === 'rank_up' ? 'rank' : e.kind === 'rank_down' ? 'rank down' : 'down' }));
  const seenRank = Math.max(0, ...(store.seen[student.id] ?? []).filter(k => k.startsWith('rank:')).map(k => Number(k.slice(5))));
  const rankUp = seenRank > 0 && lv.level > seenRank ? { from: levelFor(LEVEL_XP[seenRank - 1]), to: lv } : null;
- const others = students.filter(s => s.id !== student.id).map(s => ({ s, xp: totalXp(signals, store, s.id) })).filter(o => o.xp > 0).sort((a, b) => b.xp - a.xp).slice(0, 3);
  const history = open ? store.manual.filter(a => a.studentId === student.id && a.badgeId === open.badge.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : [];
  const recipient = students.find(s => s.id === awardTo) ?? student;
  const recipientHas = !!open && store.manual.some(a => a.studentId === recipient.id && a.badgeId === open.badge.id && !a.revokedAt);
@@ -80,7 +79,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
    <div className="gb-how"><Sparkles size={15}/><p><span className="gb-mode">{modeLabel}</span>XP chỉ đến từ <b>outcome làm chủ</b> (+{XP_PER_MASTERY}) và <b>huy hiệu</b>. Không ảnh hưởng điểm năng lực.</p></div>
   </aside>
   <div className="gb-main">
-   {xp === 0 && unlocked.length === 0 && <div className="panel gb-start"><Sparkles size={18}/><div><strong>{student.name} đang ở vạch xuất phát</strong><p>Huy hiệu đầu tiên mở khi em đạt cùng một outcome ở 2 buổi đánh giá khác ngày.{canManage ? ' Thầy cô cũng có thể trao một huy hiệu ghi nhận bên dưới.' : ''}</p>{others.length > 0 && <div className="gb-start-links">{others.map(o => <button key={o.s.id} onClick={() => onSelectStudent(o.s.id)}><span className="avatar" style={{ background: o.s.color }}>{o.s.initials}</span>{o.s.name} · {o.xp} XP</button>)}</div>}</div></div>}
+   {xp === 0 && unlocked.length === 0 && <div className="panel gb-start"><Sparkles size={18}/><div><strong>{student.name} đang ở vạch xuất phát</strong><p>Huy hiệu đầu tiên mở khi em đạt cùng một outcome ở 2 buổi đánh giá khác ngày.{canManage ? ' Thầy cô cũng có thể trao một huy hiệu ghi nhận bên dưới.' : ''}</p></div></div>}
    {categories.map(cat => <section key={cat} className="gb-section">
     <div className="gb-section-head"><h2>{cat === 'Năng lực' ? 'Thành tựu năng lực' : cat === 'Khám phá' ? 'Thử thách khám phá' : 'Giáo viên ghi nhận'}</h2><span>{cat === 'Ghi nhận' ? 'Trao tay, có lý do và lịch sử' : 'Tự mở khóa từ kết quả outcome đã xác thực'}</span></div>
     <div className="gb-grid">{statuses.filter(s => s.badge.category === cat).map(s => {
