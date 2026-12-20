@@ -156,7 +156,7 @@ export function reconcile(store: BadgeStore, signals: BadgeSignal[], studentId: 
  for (const key of new Set([...peakKeys, ...curKeys])) if (!prev.unlocks.includes(key)) {
   const st = (peak.find(s => key.startsWith(`${s.badge.id}:`)) ?? current.find(s => key.startsWith(`${s.badge.id}:`)))!;
   const tier = Number(key.split(':')[1]);
-  add('unlocked', key, st.unlockedAt ?? now, `Mở khóa ${st.badge.name}${st.maxTier > 1 ? ` · cấp ${tier}` : ''}`, st.award ? st.award.reason : `${st.signalIds.length} tín hiệu outcome đã xác thực`, st.badge.xp);
+  add('unlocked', key, st.unlockedAt ?? now, `Mở khóa ${st.badge.name}${st.maxTier > 1 ? ` · cấp ${tier}` : ''}`, st.award ? st.award.reason : `Từ ${st.signalIds.length} mục tiêu đã làm chủ`, st.badge.xp);
  }
  for (const key of new Set([...prev.unlocks, ...peakKeys])) if (!curKeys.includes(key)) {
   const badge = badgeCatalog.find(b => key.startsWith(`${b.id}:`));
