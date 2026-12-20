@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
 import { rowId } from '../core/rules.mjs';
@@ -40,6 +41,7 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {},
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
       await beforeList(tableId, queries);
+    if (queries.some(q => q.length > 4096)) throw Object.assign(new Error('Invalid `queries` param: Value must be a valid string and at least 1 chars and no longer than 4096 chars'), { code: 400 });
       const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
       const parsed = queries.map(q => JSON.parse(q));
       let found = Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q)));
@@ -351,4 +353,23 @@ test('a mastery whose XP failed is finished by its replay even behind more than 
   assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.signalId === fresh.$id && e.kind === 'mastery').map(e => e.delta), [50]);
   assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === fresh.$id).map(a => a.action), ['outcome.mastered']);
   assert.equal(rowsIn(db, 'xp_events').filter(e => e.kind === 'mastery').length, 501);
+});
+
+test('a revoke is finished by its replay when the repair lookup spans more UUID-keyed awards than fit one query', async () => {
+  // Replay: the aw-old revoke fails on its XP write, 60 newer awards with crypto.randomUUID ids are granted and revoked, then
+  // aw-old is replayed. 100 `revoke:<uuid>` keys serialize past Appwrite's 4096-character query limit, which the fake enforces.
+  const db = fakeDb(settledSeed());
+  const svc = createService(null, { db, teams });
+  const old = randomUUID();
+  await svc.grantBadge('teacher', { id: old, studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+  db.failNext(2);
+  await assert.rejects(svc.revokeBadge('teacher', { id: old, reason: 'Trao nhầm học sinh' }), e => e.code === 500);
+  for (let i = 0; i < 60; i++) {
+    const id = randomUUID();
+    await svc.grantBadge('teacher', { id, studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+    await svc.revokeBadge('teacher', { id, reason: 'Thu hồi để thử nghiệm' });
+  }
+  for (let i = 0; i < 2; i++) await svc.revokeBadge('teacher', { id: old, reason: 'Trao nhầm học sinh' });
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.awardId === old).map(e => e.delta), [20, -20]);
+  assert.deepEqual(rowsIn(db, 'audit_log').filter(a => a.refId === old).map(a => a.action), ['badge.grant', 'badge.revoke']);
 });

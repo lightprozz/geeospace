@@ -13,6 +13,7 @@ const one = async (db, tableId, queries) => (await db.listRows({ databaseId: tab
 const readFor = classId => [Permission.read(Role.team(`class-${classId}-teachers`)), Permission.read(Role.team(TEAMS.admins))];
 const now = () => new Date().toISOString();
 const MAX_SYNC_PASSES = 3;
+const MAX_QUERY_LENGTH = 4096;
 
 export function createService(client, { db = new TablesDB(client), teams = new Teams(client) } = {}) {
   const list = (databaseId, tableId, queries = []) => db.listRows({ databaseId, tableId, queries: [...queries, Query.limit(500)] }).then(rowsOf);
@@ -54,8 +55,16 @@ export function createService(client, { db = new TablesDB(client), teams = new T
     if (!skipXp) await xpEvent(student, delta, kind, refs, key, actorId);
     if (!skipLog) await log(action, actorId, student.classId, student.$id, title, detail, refTable, refId, id);
   }
-  const chunks = xs => Array.from({ length: Math.ceil(xs.length / 100) }, (_, i) => xs.slice(i * 100, i * 100 + 100));
-  const listIn = async (databaseId, tableId, attribute, values) => (await Promise.all(chunks(values).map(c => list(databaseId, tableId, [Query.equal(attribute, c)])))).flat();
+  // Appwrite rejects a query string over 4096 characters (100 UUID-based keys exceed it), so batches are bounded by serialized size.
+  const listIn = async (databaseId, tableId, attribute, values) => {
+    const batches = [];
+    for (const v of values) {
+      const last = batches.at(-1);
+      if (last && last.length < 100 && Query.equal(attribute, [...last, v]).length <= MAX_QUERY_LENGTH) last.push(v);
+      else batches.push([v]);
+    }
+    return (await Promise.all(batches.map(b => list(databaseId, tableId, [Query.equal(attribute, b)])))).flat();
+  };
   async function settle(student, actorId, changes) {
     const due = changes.flatMap(({ row, f }) => (row.revokedAt ? [f.on, f.off] : [f.on]));
     if (!due.length) return;
