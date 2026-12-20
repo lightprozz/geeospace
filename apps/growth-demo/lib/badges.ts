@@ -141,29 +141,36 @@ export function reconcile(store: BadgeStore, signals: BadgeSignal[], studentId: 
  const own = signals.filter(s => s.studentId === studentId && s.type === 'outcome_mastered' && s.evidenceIds.length > 0);
  const active = activeSignals(signals, studentId);
  const activeIds = active.map(s => s.id);
- const flash = own.filter(s => s.revokedAt && !prev.signals.includes(s.id) && !store.log.some(e => e.kind === 'signal_revoked' && e.ref === s.id && e.at === s.revokedAt) && !activeIds.includes(s.id) && !own.some(o => o.outcomeId === s.outcomeId && activeIds.includes(o.id)));
- const peakSignals = signals.map(s => (flash.includes(s) ? { ...s, revokedAt: undefined } : s));
- const current = badgeStatuses(signals, store, studentId);
- const peak = badgeStatuses(peakSignals, store, studentId);
- const curKeys = tierKeys(current);
- const peakKeys = tierKeys(peak);
- const lastRevoke = own.map(s => s.revokedAt).filter((t): t is string => !!t).sort().at(-1) ?? now;
+ const loggedRevoke = (s: BadgeSignal) => store.log.some(e => e.kind === 'signal_revoked' && e.ref === s.id && e.at === s.revokedAt);
+ const END = '\uffff';
+ const spans = own.filter(s => prev.signals.includes(s.id) || activeIds.includes(s.id) || (s.revokedAt && !loggedRevoke(s))).map(s => ({ s: { ...s, revokedAt: undefined }, from: prev.signals.includes(s.id) ? '' : s.emittedAt, to: s.revokedAt ?? END }));
+ const points = [...new Set(spans.flatMap(x => [x.from, x.to]))].filter(t => t && t !== END).sort();
  const titleOf = (id: string) => own.find(s => s.id === id)?.outcomeTitle ?? store.log.find(e => e.ref === id && e.kind === 'mastered')?.title.replace(/^Làm chủ: /, '') ?? 'outcome';
  const events: BadgeEvent[] = [];
  const add = (kind: BadgeEventKind, ref: string, at: string, title: string, detail: string, xpDelta: number) => events.push({ id: `${kind}:${studentId}:${ref}:${at}`, studentId, kind, ref, title, detail, xpDelta, at });
- for (const s of [...active, ...flash]) if (!prev.signals.includes(s.id)) add('mastered', s.id, s.emittedAt, `Làm chủ: ${s.outcomeTitle}`, `${SKILL_LABEL[s.skill]} · ${s.evidenceIds.length} bằng chứng`, XP_PER_MASTERY);
- for (const id of new Set([...prev.signals, ...flash.map(s => s.id)])) if (!activeIds.includes(id)) add('signal_revoked', id, own.find(s => s.id === id)?.revokedAt ?? now, `Thu hồi tín hiệu: ${titleOf(id)}`, 'Đánh giá được điều chỉnh, outcome không còn vững vàng.', -XP_PER_MASTERY);
- for (const key of new Set([...peakKeys, ...curKeys])) if (!prev.unlocks.includes(key)) {
-  const st = (peak.find(s => key.startsWith(`${s.badge.id}:`)) ?? current.find(s => key.startsWith(`${s.badge.id}:`)))!;
-  const tier = Number(key.split(':')[1]);
-  add('unlocked', key, st.unlockedAt ?? now, `Mở khóa ${st.badge.name}${st.maxTier > 1 ? ` · cấp ${tier}` : ''}`, st.award ? st.award.reason : `Từ ${st.signalIds.length} mục tiêu đã làm chủ`, st.badge.xp);
- }
- for (const key of new Set([...prev.unlocks, ...peakKeys])) if (!curKeys.includes(key)) {
-  const badge = badgeCatalog.find(b => key.startsWith(`${b.id}:`));
-  if (!badge) continue;
-  const award = badge.rule.kind === 'manual' ? store.manual.filter(a => a.studentId === studentId && a.badgeId === badge.id && a.revokedAt).sort((a, b) => a.revokedAt!.localeCompare(b.revokedAt!)).at(-1) : undefined;
-  add('relocked', key, lastRevoke, `Khóa lại ${badge.name}${badge.rule.kind === 'mastered_count' && badge.rule.tiers.length > 1 ? ` · cấp ${key.split(':')[1]}` : ''}`, 'Tín hiệu nguồn bị thu hồi sau điều chỉnh đánh giá.', -badge.xp);
- }
+ let sigs = prev.signals;
+ let keys = prev.unlocks;
+ const step = (at: string, list: BadgeSignal[]) => {
+  const act = activeSignals(list, studentId);
+  const ids = act.map(s => s.id);
+  const statuses = badgeStatuses(list, store, studentId);
+  const next = tierKeys(statuses);
+  for (const s of act) if (!sigs.includes(s.id)) add('mastered', s.id, s.emittedAt, `Làm chủ: ${s.outcomeTitle}`, `${SKILL_LABEL[s.skill]} · ${s.evidenceIds.length} bằng chứng`, XP_PER_MASTERY);
+  for (const id of sigs) if (!ids.includes(id)) add('signal_revoked', id, at, `Thu hồi tín hiệu: ${titleOf(id)}`, 'Đánh giá được điều chỉnh, outcome không còn vững vàng.', -XP_PER_MASTERY);
+  for (const key of next) if (!keys.includes(key)) {
+   const st = statuses.find(s => key.startsWith(`${s.badge.id}:`))!;
+   add('unlocked', key, at, `Mở khóa ${st.badge.name}${st.maxTier > 1 ? ` · cấp ${key.split(':')[1]}` : ''}`, `Từ ${st.signalIds.length} mục tiêu đã làm chủ`, st.badge.xp);
+  }
+  for (const key of keys) if (!next.includes(key)) {
+   const badge = badgeCatalog.find(b => key.startsWith(`${b.id}:`));
+   if (badge) add('relocked', key, at, `Khóa lại ${badge.name}${badge.rule.kind === 'mastered_count' && badge.rule.tiers.length > 1 ? ` · cấp ${key.split(':')[1]}` : ''}`, 'Tín hiệu nguồn bị thu hồi sau điều chỉnh đánh giá.', -badge.xp);
+  }
+  sigs = ids;
+  keys = next;
+ };
+ for (const t of points) step(t, spans.filter(x => x.from <= t && t < x.to).map(x => x.s));
+ step(now, signals);
+ const curKeys = keys;
  for (const a of store.manual.filter(a => a.studentId === studentId)) {
   const badge = badgeCatalog.find(b => b.id === a.badgeId);
   if (!badge) continue;
