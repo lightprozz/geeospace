@@ -15,6 +15,7 @@ function fakeDb(seed) {
     }
     if (method === 'contains') return values.some(v => row[attribute]?.includes(v));
     if (method === 'isNull') return row[attribute] == null;
+    if (method === 'isNotNull') return row[attribute] != null;
     return true;
   };
   const write = (kind) => async ({ tableId, rowId, data }) => {
@@ -30,7 +31,11 @@ function fakeDb(seed) {
   };
   return {
     calls, tables,
-    listRows: async ({ tableId, queries }) => (await new Promise(setImmediate), { rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))) }),
+    listRows: async ({ tableId, queries }) => {
+      await new Promise(setImmediate);
+      const limit = Math.min(...queries.map(q => JSON.parse(q)).filter(q => q.method === 'limit').map(q => q.values[0]));
+      return { rows: Object.values(rows(tableId)).filter(r => queries.every(q => match(r, q))).slice(0, limit) };
+    },
     getRow: async ({ tableId, rowId }) => rows(tableId)[rowId] ?? Promise.reject(Object.assign(new Error('not found'), { code: 404 })),
     createRow: write('create'), updateRow: write('update'), upsertRow: write('upsert'),
   };
@@ -110,14 +115,19 @@ test('mastery emits outcome_mastered, unlocks rule badges with UI XP, and a corr
   assert.notEqual(signals[1].rowId, signals[0].rowId);
 });
 
-test('concurrent first masteries of two outcomes award each rule badge tier once', async () => {
+// Two assessable outcomes (listening + phonics), each with a passing form A on 2026-12-01, so one passing form B on another date masters it.
+const twoOutcomeSeed = () => {
   const s = seed();
   s.outcomes['M0-U3-R'] = { $id: 'M0-U3-R', code: 'M0-U3-R', kind: 'assessable', title: 'Phonics', skill: 'Đọc', status: 'active' };
   s.assessment_instruments['phonics-v1'] = { ...s.assessment_instruments['li-v1'], $id: 'phonics-v1', code: 'phonics', outcomeCodes: ['M0-U3-R'] };
   s.assessment_records['as-0r'] = { ...s.assessment_records['as-0'], $id: 'as-0r', outcomeCode: 'M0-U3-R' };
-  const db = fakeDb(s);
+  return s;
+};
+const pass = { studentId: 'stu-01', session: '2026-12-10', formId: 'B', responses: ['ears', 'eyes'], evidence: 'Quan sát trên lớp' };
+
+test('concurrent first masteries of two outcomes award each rule badge tier once', async () => {
+  const db = fakeDb(twoOutcomeSeed());
   const svc = createService(null, { db, teams });
-  const pass = { studentId: 'stu-01', session: '2026-12-10', formId: 'B', responses: ['ears', 'eyes'], evidence: 'Quan sát trên lớp' };
   const results = await Promise.all([
     svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }),
     svc.createAssessment('teacher', { ...pass, id: 'as-r', outcomeId: 'M0-U3-R' }),
@@ -128,4 +138,31 @@ test('concurrent first masteries of two outcomes award each rule badge tier once
   const badgeXp = rowsIn(db, 'xp_events').filter(e => e.kind === 'badge').map(e => e.delta).sort();
   assert.deepEqual(badgeXp, [30, 40]);
   assert.equal(audit(db).filter(a => a === 'badge.unlock').length, 2);
+});
+
+test('a rule unlock is not skipped when the student has more than one page of old awards', async () => {
+  const s = seed();
+  // 501 earlier relocked first-step awards: more than one 500-row page.
+  for (let n = 0; n <= 500; n++) s.awards[`rule-stu-01-first-step-1-${n}`] = { $id: `rule-stu-01-first-step-1-${n}`, studentId: 'stu-01', badgeCode: 'first-step', classId: 'demo-a1', xp: 30, tier: 1, source: 'rule', revokedAt: '2026-12-02T00:00:00.000Z', idempotencyKey: `rule-stu-01-first-step-1-${n}` };
+  const db = fakeDb(s);
+  const svc = createService(null, { db, teams });
+  const won = await svc.createAssessment('teacher', { ...pass, id: 'as-1', outcomeId: 'M0-U2-L' });
+  const active = rowsIn(db, 'awards').filter(a => a.source === 'rule' && !a.revokedAt).map(a => a.badgeCode).sort();
+  assert.deepEqual(active, ['first-step', 'sharp-ears']);
+  const badgeXp = rowsIn(db, 'xp_events').filter(e => e.kind === 'badge').map(e => e.delta).sort();
+  assert.deepEqual(badgeXp, [30, 40]);
+  assert.equal(won.summary.totalXp, 50 + 30 + 40 + 20);
+});
+
+test('duplicate active rule awards for one badge tier are relocked down to the oldest', async () => {
+  const s = seed();
+  s.outcome_signals = { 'sig-l': { $id: 'sig-l', studentId: 'stu-01', type: 'outcome_mastered', outcomeCode: 'M0-U2-L', skill: 'listening', evidenceIds: ['as-0'], emittedAt: '2026-12-01T00:00:00.000Z', revokedAt: null } };
+  const rule = (id, at) => ({ $id: id, $createdAt: at, studentId: 'stu-01', badgeCode: 'first-step', classId: 'demo-a1', xp: 30, tier: 1, source: 'rule', signalId: 'sig-l', revokedAt: null, idempotencyKey: id });
+  s.awards['dup-b'] = rule('dup-b', '2026-12-01T00:00:02.000Z');
+  s.awards['dup-a'] = rule('dup-a', '2026-12-01T00:00:01.000Z');
+  const db = fakeDb(s);
+  const svc = createService(null, { db, teams });
+  await svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' });
+  assert.deepEqual(rowsIn(db, 'awards').filter(a => a.badgeCode === 'first-step' && !a.revokedAt).map(a => a.$id), ['dup-a']);
+  assert.deepEqual(rowsIn(db, 'xp_events').filter(e => e.kind === 'badge_revoke').map(e => [e.awardId, e.delta]), [['dup-b', -30]]);
 });
