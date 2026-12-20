@@ -1,5 +1,6 @@
 // Idempotent TablesDB provisioning + seed. Usage (server key needs databases.*, tables.*, columns.*, indexes.*, rows.*, teams.* scopes):
-//   APPWRITE_ENDPOINT=https://host/v1 APPWRITE_PROJECT_ID=... APPWRITE_API_KEY=... node provision.mjs [--no-seed]
+//   APPWRITE_ENDPOINT=https://host/v1 APPWRITE_PROJECT_ID=... APPWRITE_API_KEY=... node provision.mjs [--no-seed] [--overwrite-seed]
+// Seed rows that already exist are kept (operator edits survive reruns); --overwrite-seed resets them to the repo seed.
 // Never deletes or alters existing columns/rows; re-running only fills what is missing.
 import { readFileSync } from 'node:fs';
 import { TablesDB, Teams, Permission, Role } from 'node-appwrite';
@@ -7,6 +8,7 @@ import { databases, CLASS_ID, TEAMS } from './schema.mjs';
 import { serverClient } from './core/service.mjs';
 import { rowId as safeId } from './core/rules.mjs';
 import { students, outcomes, criteria, badges } from '../lib/model.ts';
+import { createSeedWriter } from './core/seed-writer.mjs';
 
 const { APPWRITE_ENDPOINT: endpoint, APPWRITE_PROJECT_ID: projectId, APPWRITE_API_KEY: key } = process.env;
 if (!endpoint || !projectId || !key) { console.error('Set APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_API_KEY'); process.exit(1); }
@@ -62,7 +64,7 @@ async function provisionSchema() {
   }
 }
 
-const upsert = (databaseId, tableId, rowId, data, permissions) => db.upsertRow({ databaseId, tableId, rowId, data, ...(permissions && { permissions }) });
+const upsert = createSeedWriter(db, { overwrite: process.argv.includes('--overwrite-seed') });
 
 async function seed() {
   for (const teamId of [TEAMS.admins, TEAMS.classTeachers]) await ignore409(teams.create({ teamId, name: teamId, roles: ['owner', 'teacher'] }));
