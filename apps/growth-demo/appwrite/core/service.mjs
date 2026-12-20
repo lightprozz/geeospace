@@ -13,9 +13,7 @@ const one = async (db, tableId, queries) => (await db.listRows({ databaseId: tab
 const readFor = classId => [Permission.read(Role.team(`class-${classId}-teachers`)), Permission.read(Role.team(TEAMS.admins))];
 const now = () => new Date().toISOString();
 
-export function createService(client) {
-  const db = new TablesDB(client);
-  const teams = new Teams(client);
+export function createService(client, { db = new TablesDB(client), teams = new Teams(client) } = {}) {
   const list = (databaseId, tableId, queries = []) => db.listRows({ databaseId, tableId, queries: [...queries, Query.limit(500)] }).then(rowsOf);
   const getRow = (databaseId, tableId, rowId) => db.getRow({ databaseId, tableId, rowId }).catch(e => (e.code === 404 ? null : Promise.reject(e)));
 
@@ -28,8 +26,8 @@ export function createService(client) {
     throw new RuleError('forbidden', 'Tài khoản không phụ trách lớp này.', 403);
   }
 
-  async function log(actorId, classId, studentId, title, detail, refTable, refId, id = ID.unique()) {
-    await db.upsertRow({ databaseId: A, tableId: 'audit_log', rowId: id, data: { actorId, classId, studentId, title, detail, refTable, refId }, permissions: readFor(classId) });
+  async function log(action, actorId, classId, studentId, title, detail, refTable, refId, id = ID.unique()) {
+    await db.upsertRow({ databaseId: A, tableId: 'audit_log', rowId: id, data: { actorId, action, classId, studentId, title, detail, refTable, refId }, permissions: readFor(classId) });
   }
 
   async function outcomeContext(studentId) {
@@ -85,7 +83,7 @@ export function createService(client) {
       if (!row) return { record: existing.find(r => r.$id === input.id), replay: true };
       const record = await db.createRow({ databaseId: L, tableId: 'assessment_records', rowId: input.id, data: { ...row, assessedBy: userId, assessedAt: now() }, permissions: readFor(student.classId) });
       if (row.supersedesId) await db.updateRow({ databaseId: L, tableId: 'assessment_records', rowId: row.supersedesId, data: { status: 'superseded' } });
-      await log(userId, student.classId, student.$id, 'Ghi nhận đánh giá', `${outcome.title} · ${row.score}% · ${row.session}`, 'assessment_records', record.$id, record.$id);
+      await log('assessment.create', userId, student.classId, student.$id, 'Ghi nhận đánh giá', `${outcome.title} · ${row.score}% · ${row.session}`, 'assessment_records', record.$id, record.$id);
       const condition = await refreshDerived(student, outcome.code, instrument.code, rules, userId);
       return { record, condition, replay: false };
     },
@@ -108,7 +106,7 @@ export function createService(client) {
       const perms = readFor(student.classId);
       const award = await db.createRow({ databaseId: A, tableId: 'awards', rowId: id, data: { studentId, badgeCode: badgeId, classId: student.classId, xp: badge.xpReward, reason: reason.trim(), source: badge.rule === 'manual' ? 'manual' : 'rule', signalId, awardedBy: userId, idempotencyKey: id }, permissions: perms });
       await db.createRow({ databaseId: A, tableId: 'xp_events', rowId: ID.unique(), data: { studentId, delta: badge.xpReward, kind: 'badge', awardId: id, classId: student.classId, createdBy: userId, idempotencyKey: `award:${id}` }, permissions: perms });
-      await log(userId, student.classId, studentId, `Trao huy hiệu ${badge.name}`, `+${badge.xpReward} XP · ${reason.trim()}`, 'awards', id, id);
+      await log('badge.grant', userId, student.classId, studentId, `Trao huy hiệu ${badge.name}`, `+${badge.xpReward} XP · ${reason.trim()}`, 'awards', id, id);
       await recomputeSummary(student);
       return { award, replay: false };
     },
@@ -121,7 +119,7 @@ export function createService(client) {
       if (String(reason ?? '').trim().length < MIN_REASON) throw new RuleError('reason_short', 'Lý do thu hồi cần ít nhất 8 ký tự.');
       const updated = await db.updateRow({ databaseId: A, tableId: 'awards', rowId: id, data: { revokedAt: now(), revokedBy: userId, revokeReason: reason.trim() } });
       await db.createRow({ databaseId: A, tableId: 'xp_events', rowId: ID.unique(), data: { studentId: award.studentId, delta: -award.xp, kind: 'badge_revoke', awardId: id, classId: award.classId, createdBy: userId, idempotencyKey: `revoke:${id}` }, permissions: readFor(award.classId) });
-      await log(userId, award.classId, award.studentId, 'Thu hồi huy hiệu', `−${award.xp} XP · ${reason.trim()}`, 'awards', id, rowId(`revoke-${id}`));
+      await log('badge.revoke', userId, award.classId, award.studentId, 'Thu hồi huy hiệu', `−${award.xp} XP · ${reason.trim()}`, 'awards', id, rowId(`revoke-${id}`));
       await recomputeSummary(await getRow(A, 'students', award.studentId));
       return { award: updated, replay: false };
     },
