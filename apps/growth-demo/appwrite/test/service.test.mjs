@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createService } from '../core/service.mjs';
 
 // Minimal in-memory TablesDB double; enforces required audit columns and rejects equal() on array columns like Appwrite does.
-function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} } = {}) {
+function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {}, failAt = 0, lostReply = false } = {}) {
   const tables = structuredClone(seed);
   const calls = [];
   const rows = t => (tables[t] ??= {});
@@ -18,8 +18,11 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} 
     if (method === 'isNotNull') return row[attribute] != null;
     return true;
   };
+  let writes = 0;
   const write = (kind) => async ({ tableId, rowId, data }) => {
     await new Promise(setImmediate);
+    const injected = ++writes === failAt && Object.assign(new Error(`Injected failure on write ${writes} (${kind} ${tableId})`), { code: 500 });
+    if (injected && !lostReply) throw injected;
     if (kind === 'create' && (rows(tableId)[rowId] || (data.idempotencyKey && Object.values(rows(tableId)).some(r => r.idempotencyKey === data.idempotencyKey)))) {
       throw Object.assign(new Error('Row with the requested ID or idempotencyKey already exists.'), { code: 409 });
     }
@@ -27,10 +30,11 @@ function fakeDb(seed, { beforeList = async () => {}, afterList = async () => {} 
     if (tableId === 'audit_log') for (const k of ['actorId', 'action', 'title', 'classId']) if (!data[k]) throw Object.assign(new Error(`Missing required attribute "${k}"`), { code: 400 });
     const row = { ...(rows(tableId)[rowId] ?? {}), ...data, $id: rowId };
     rows(tableId)[rowId] = row;
+    if (injected) throw injected;
     return row;
   };
   return {
-    calls, tables,
+    calls, tables, writes: () => writes,
     listRows: async ({ tableId, queries }) => {
       await new Promise(setImmediate);
       await beforeList(tableId, queries);
@@ -232,4 +236,49 @@ test('a sync whose award and signal reads straddle a concurrent mastery keeps th
   // 50 mastery + 30 first-step + 40 sharp-ears + 20 kind-friend + 20 bright-idea.
   assert.equal(db.tables.student_summaries['stu-01'].totalXp, 160);
   assert.equal(granted.summary.totalXp, 160);
+});
+
+test('a request that fails after any one of its writes is finished by its replay, with no duplicate XP or audit rows', async () => {
+  // Replay: the four write requests below, run once uninterrupted, then once per write index k with write k failing once
+  // (after the assessment insert, between a signal/award change and its XP or audit row, before the summary, ...);
+  // the failed request is replayed with the same id and the run continues. Every run must end in the uninterrupted ledger.
+  // Each k runs twice: the write fails, or the write lands and its reply is lost.
+  const fail = { ...pass, responses: ['ears', 'ears'] };
+  const steps = [
+    svc => svc.createAssessment('teacher', { ...pass, id: 'as-l', outcomeId: 'M0-U2-L' }),
+    svc => svc.createAssessment('teacher', { ...pass, id: 'as-r', outcomeId: 'M0-U3-R' }),
+    svc => svc.createAssessment('teacher', { ...fail, id: 'as-l2', outcomeId: 'M0-U2-L', supersedes: 'as-l' }),
+    svc => svc.grantBadge('teacher', { id: 'aw-2', studentId: 'stu-01', badgeId: 'bright-idea', reason: 'Ý tưởng sáng tạo' }),
+    svc => svc.revokeBadge('teacher', { id: 'aw-2', reason: 'Trao nhầm học sinh' }),
+  ];
+  const seeded = () => {
+    const s = twoOutcomeSeed();
+    s.xp_events = { 'xp-aw-1': { $id: 'xp-aw-1', studentId: 'stu-01', delta: 20, kind: 'badge', awardId: 'aw-1', idempotencyKey: 'award:aw-1' } };
+    s.audit_log = { 'aw-1': { $id: 'aw-1', action: 'badge.grant', refId: 'aw-1', detail: '+20 XP · Giúp bạn' } };
+    s.awards['aw-1'].reason = 'Giúp bạn';
+    return s;
+  };
+  const ledger = db => JSON.stringify({
+    records: rowsIn(db, 'assessment_records').map(r => [r.$id, r.status]).sort(),
+    conditions: rowsIn(db, 'condition_states').map(r => [r.$id, r.state]).sort(),
+    signals: rowsIn(db, 'outcome_signals').map(r => [r.$id, !!r.revokedAt]).sort(),
+    awards: rowsIn(db, 'awards').map(r => [r.$id, !!r.revokedAt]).sort(),
+    xp: rowsIn(db, 'xp_events').map(r => [r.idempotencyKey, r.delta]).sort(),
+    audit: rowsIn(db, 'audit_log').map(r => [r.action, r.refId, r.detail]).sort(),
+    summary: (({ updatedAt, ...rest }) => rest)(db.tables.student_summaries['stu-01']),
+  });
+  const run = async (failAt, lostReply = false) => {
+    const db = fakeDb(seeded(), { failAt, lostReply });
+    const svc = createService(null, { db, teams });
+    let failed = 0;
+    for (const step of steps) await step(svc).catch(async e => { assert.equal(e.code, 500, e.message); failed++; await step(svc); });
+    return { db, failed };
+  };
+  const base = await run(0);
+  assert.equal(JSON.parse(ledger(base.db)).summary.totalXp, 100, '50 phonics mastery + 30 first-step + 20 kind-friend');
+  for (let k = 1; k <= base.db.writes(); k++) for (const lostReply of [false, true]) {
+    const { db, failed } = await run(k, lostReply);
+    assert.equal(failed, 1, `write ${k} was reached`);
+    assert.equal(ledger(db), ledger(base.db), `${lostReply ? 'lost reply' : 'failure'} at write ${k}`);
+  }
 });
