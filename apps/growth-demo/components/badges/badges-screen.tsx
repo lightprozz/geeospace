@@ -4,8 +4,8 @@ import { Dialog as Primitive } from 'radix-ui';
 import { Check, ChevronRight, History, LockKeyhole, Sparkles, Trophy, Undo2 } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Modal } from '../ui/dialog';
-import { activeSignals, badgeCatalog, badgeStatuses, EMPTY_STORE, grantManual, levelFor, markSeen, newlyUnlocked, parseStore, ranks, RARITY_LABEL, revokeManual, SKILL_LABEL, STORE_KEY, totalXp, unlockKey, XP_PER_MASTERY } from '../../lib/badges';
-import type { BadgeSignal, BadgeStatus, BadgeStore } from '../../lib/badges';
+import { activeSignals, badgeLogEntries, badgeStatuses, reconcileAll, EMPTY_STORE, grantManual, levelFor, markSeen, newlyUnlocked, parseStore, ranks, RARITY_LABEL, revokeManual, SKILL_LABEL, STORE_KEY, totalXp, unlockKey, XP_PER_MASTERY } from '../../lib/badges';
+import type { BadgeSignal, BadgeStatus, BadgeStore, CatalogOutcome } from '../../lib/badges';
 import { BadgeMedal, RankMedal } from './medals';
 import './badges.css';
 
@@ -14,7 +14,7 @@ const categories = ['Năng lực', 'Khám phá', 'Ghi nhận'] as const;
 const NEW_MS = 3 * 24 * 3600 * 1000;
 const fmt = (iso?: string) => iso ? new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
-export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ' }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string }) {
+export function BadgesScreen({ students, signals, selectedStudentId, onSelectStudent, onStoreChange, modeLabel = 'Dữ liệu demo cục bộ', outcomes }: { students: BadgeStudent[]; signals: BadgeSignal[]; selectedStudentId: string; onSelectStudent: (id: string) => void; onStoreChange?: (store: BadgeStore) => void; modeLabel?: string; outcomes?: CatalogOutcome[] }) {
  const onChange = useRef(onStoreChange);
  useEffect(() => { onChange.current = onStoreChange; }, [onStoreChange]);
  const [store, setStore] = useState<BadgeStore>(EMPTY_STORE);
@@ -37,7 +37,8 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  }, []);
  useEffect(() => { if (!ready) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch {} onChange.current?.(store); }, [store, ready]);
 
- const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id) : [], [signals, store, student]);
+ const statuses = useMemo(() => student ? badgeStatuses(signals, store, student.id, outcomes) : [], [signals, store, student, outcomes]);
+ useEffect(() => { if (!ready) return; const next = reconcileAll(store, signals, students.map(s => s.id)); if (next !== store) { const frame = requestAnimationFrame(() => setStore(next)); return () => cancelAnimationFrame(frame); } }, [ready, store, signals, students]);
  useEffect(() => { if (ready && student && !celebrate.length) { const fresh = newlyUnlocked(statuses, store, student.id); if (fresh.length) { const frame=requestAnimationFrame(()=>setCelebrate(fresh));return()=>cancelAnimationFrame(frame); } } }, [ready, statuses, store, student, celebrate.length]);
  if (!student) return null;
 
@@ -46,13 +47,8 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
  const mastered = activeSignals(signals, student.id);
  const unlocked = statuses.filter(s => s.unlocked);
  const open = statuses.find(s => s.badge.id === detail);
- const revokedSignals = signals.filter(s => s.studentId === student.id && s.revokedAt);
- const timeline = [
-  ...unlocked.map(s => ({ at: s.unlockedAt ?? '', title: `Mở khóa ${s.badge.name}${s.maxTier > 1 ? ` · cấp ${s.tier}` : ''}`, detail: s.award ? s.award.reason : `${s.signalIds.length} tín hiệu outcome đã xác thực`, tone: 'up' })),
-  ...mastered.map(s => ({ at: s.emittedAt, title: `Làm chủ: ${s.outcomeTitle}`, detail: `${SKILL_LABEL[s.skill]} · +${XP_PER_MASTERY} XP · ${s.evidenceIds.length} bằng chứng`, tone: 'xp' })),
-  ...revokedSignals.map(s => ({ at: s.revokedAt!, title: `Tín hiệu bị thu hồi: ${s.outcomeTitle}`, detail: 'Đánh giá được điều chỉnh; huy hiệu phụ thuộc được tính lại.', tone: 'down' })),
-  ...store.manual.filter(a => a.studentId === student.id && a.revokedAt).map(a => ({ at: a.revokedAt!, title: `Thu hồi ${badgeCatalog.find(b => b.id === a.badgeId)?.name}`, detail: a.revokeReason ?? '', tone: 'down' })),
- ].filter(t => t.at).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+ const available = statuses.filter(s => s.available);
+ const timeline = badgeLogEntries(store, student.id).slice(0, 10).map(e => ({ at: e.at, title: e.title, detail: `${e.detail} · ${e.xpDelta > 0 ? '+' : '−'}${Math.abs(e.xpDelta)} XP`, tone: e.kind === 'mastered' ? 'xp' : e.kind === 'unlocked' ? 'up' : 'down' }));
 
  function openDetail(id: string) { setDetail(id); setReason(''); setError(''); }
  function grant() { try { setStore(markSeen(grantManual(store, { id: crypto.randomUUID(), studentId: student.id, badgeId: detail!, reason }), student.id, [])); const s = badgeStatuses(signals, grantManual(store, { id: 'preview', studentId: student.id, badgeId: detail!, reason }), student.id).find(x => x.badge.id === detail); setDetail(null); if (s) setCelebrate([s]); } catch (e) { setError((e as Error).message); } }
@@ -67,7 +63,7 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
     <label className="gb-select"><span>Hành trình của</span><select aria-label="Học sinh xem huy hiệu" value={student.id} onChange={e => onSelectStudent(e.target.value)}>{students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
     <div className="gb-rank-line"><strong>{lv.rank.name}</strong><span>Cấp {lv.level}</span></div>
     <div className="gb-xp"><div className="gb-xp-top"><b>{xp} XP</b><small>{lv.next === undefined ? 'Đã đạt cấp tối đa' : `còn ${lv.toNext} XP lên cấp ${lv.level + 1}`}</small></div><div className="gb-bar"><span style={{ width: `${lv.progress}%` }}/></div></div>
-    <div className="gb-stats"><div><b>{mastered.length}</b><small>Outcome làm chủ</small></div><div><b>{unlocked.length}<i>/{badgeCatalog.length}</i></b><small>Huy hiệu</small></div><div><b>{Math.round(unlocked.length / badgeCatalog.length * 100)}%</b><small>Bộ sưu tập</small></div></div>
+    <div className="gb-stats"><div><b>{mastered.length}</b><small>Outcome làm chủ</small></div><div><b>{unlocked.length}<i>/{available.length}</i></b><small>Huy hiệu</small></div><div><b>{available.length ? Math.round(unlocked.length / available.length * 100) : 0}%</b><small>Bộ sưu tập</small></div></div>
    </div>
    <div className="gb-journey"><h3>Hành trình hạng</h3><ol>{ranks.map(r => { const reached = lv.level >= r.from; const current = lv.rank.key === r.key; return <li key={r.key} className={`${reached ? 'reached' : ''} ${current ? 'current' : ''}`}><RankMedal rank={r} size={current ? 46 : 36} dim={!reached}/><span>{r.name}<small>Cấp {r.from}–{r.to}</small></span>{current && <em>Bạn ở đây</em>}</li>; })}</ol></div>
    <div className="gb-how"><Sparkles size={15}/><p><span className="gb-mode">{modeLabel}</span>XP chỉ đến từ <b>outcome làm chủ</b> (+{XP_PER_MASTERY}) và <b>huy hiệu</b>. Không ảnh hưởng điểm năng lực.</p></div>
@@ -78,15 +74,15 @@ export function BadgesScreen({ students, signals, selectedStudentId, onSelectStu
     <div className="gb-grid">{statuses.filter(s => s.badge.category === cat).map(s => {
      const fresh = s.unlocked && s.unlockedAt && now - new Date(s.unlockedAt).getTime() < NEW_MS;
      const secret = s.badge.hidden && !s.unlocked;
-     return <button key={s.badge.id} className={`gb-card ${s.unlocked ? 'unlocked' : 'locked'}`} onClick={() => openDetail(s.badge.id)}>
+     return <button key={s.badge.id} className={`gb-card ${s.unlocked ? 'unlocked' : 'locked'} ${s.available ? '' : 'unavailable'}`} onClick={() => openDetail(s.badge.id)}>
       {fresh && <span className="gb-new">Mới</span>}
       <span className={`gb-rarity ${s.badge.rarity}`}>{RARITY_LABEL[s.badge.rarity]}</span>
       <BadgeMedal badge={s.badge} locked={!s.unlocked} tier={s.tier} size={78}/>
       <strong>{secret ? 'Huy hiệu bí ẩn' : s.badge.name}</strong>
       <small>{secret ? 'Tiếp tục khám phá để hé lộ.' : s.badge.description}</small>
-      {s.badge.rule.kind === 'manual' ? <span className="gb-foot">{s.unlocked ? <><Check size={12}/> Đã ghi nhận {fmt(s.unlockedAt)}</> : 'Giáo viên trao'}</span>
+      {!s.available ? <span className="gb-foot">Chưa có outcome phù hợp trong chương trình</span> : s.badge.rule.kind === 'manual' ? <span className="gb-foot">{s.unlocked ? <><Check size={12}/> Đã ghi nhận {fmt(s.unlockedAt)}</> : 'Giáo viên trao'}</span>
        : <span className="gb-progress"><span className="gb-bar small"><span style={{ width: `${Math.min(100, s.current / s.target * 100)}%` }}/></span><em>{s.unlocked && s.tier === s.maxTier ? <><Check size={11}/> Hoàn thành</> : `${s.current}/${s.target}`}</em></span>}
-      {s.maxTier > 1 && <span className="gb-tiers">{Array.from({ length: s.maxTier }, (_, i) => <i key={i} className={i < s.tier ? 'on' : ''}/>)}</span>}
+      {s.maxTier > 1 && <span className="gb-tiers">{Array.from({ length: s.maxTier }, (_, i) => <i key={i} className={i < s.tier ? 'on' : i >= s.reachableTiers ? 'off' : ''} title={i >= s.reachableTiers ? 'Cần thêm outcome trong chương trình' : undefined}/>)}</span>}
      </button>;
     })}</div>
    </section>)}

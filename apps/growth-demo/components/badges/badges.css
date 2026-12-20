@@ -42,3 +42,5 @@
 @media(max-width:1000px){.gb-screen{grid-template-columns:1fr}.gb-profile{position:static}}
 @media(max-width:760px){.gb-grid{grid-template-columns:1fr 1fr;gap:10px}.gb-card{padding:22px 9px 12px}.gb-section-head{flex-direction:column;gap:3px}}
 .gb-mode{display:block;font-weight:600;color:#6c7a55;margin-bottom:2px}
+.gb-card.unavailable{background:repeating-linear-gradient(135deg,#fbfaf7,#fbfaf7 8px,#f5f3ee 8px,#f5f3ee 16px)}.gb-card.unavailable .gb-medal{opacity:.6}.gb-card.unavailable .gb-foot{color:#b0a99c}
+.gb-tiers i.off{background:none;border:1px dashed #d6d1c7}
